@@ -62,7 +62,7 @@ describe('listTests', () => {
       (root) =>
         writeFile(
           join(root, 'playwright.config.ts'),
-          'await new Promise((done) => setTimeout(done, 60_000))\nexport default {}\n'
+          'const end = Date.now() + 60_000\nwhile (Date.now() < end) {}\nexport default {}\n'
         ),
       async (root) => {
         await expect(list(root, 3000)).rejects.toMatchObject({
