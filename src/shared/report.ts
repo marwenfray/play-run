@@ -43,3 +43,8 @@ export type Payload = {
   /** Failures over the limit, which are not sent. */
   omitted: number
 }
+
+export type ReportView = { html: string; failures: number; explained: number }
+
+/** Shown to the user before anything is sent. */
+export type LlmPreview = Payload & { destination: string; model: string; digest: string }

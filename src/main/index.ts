@@ -1,13 +1,25 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, Menu, session } from 'electron'
-import { createPresetStore, createWorkspaceRegistry, listTests, startRun } from '../core'
+import { homedir } from 'node:os'
+import { app, BrowserWindow, ipcMain, Menu, session, shell } from 'electron'
+import {
+  createLlmConfigStore,
+  createPresetStore,
+  createProvider,
+  createWorkspaceRegistry,
+  listTests,
+  startRun
+} from '../core'
+import { CHANNELS } from '../shared/ipc'
 import { wrapHandler, type Register } from './ipc/handle'
+import { registerReportHandlers } from './ipc/report'
 import { registerRunHandlers } from './ipc/run'
 import { registerSettingsHandlers } from './ipc/settings'
 import { registerWorkspaceHandlers } from './ipc/workspace'
 import { buildMenuTemplate } from './menu'
 import { createListingManager } from './services/listing-manager'
+import { createReportService } from './services/report-service'
 import { createRunManager } from './services/run-manager'
+import { secretCodec } from './services/secret-codec'
 import { buildWindowOptions } from './window'
 
 let mainWindow: BrowserWindow | null = null
@@ -45,6 +57,16 @@ function registerIpc(): Stoppable[] {
   })
 
   const listings = createListingManager(listTests)
+  const llmConfig = createLlmConfigStore(join(userData, 'llm.json'), secretCodec)
+  const reports = createReportService({
+    runsDir: join(userData, 'runs'),
+    config: llmConfig,
+    createProvider,
+    openPath: (path) => shell.openPath(path),
+    emit: (event) => mainWindow?.webContents.send(CHANNELS.llmProgress, event),
+    systemEnv: process.env,
+    homeDir: homedir()
+  })
 
   const register: Register = (channel, schema, fn) => {
     ipcMain.handle(
@@ -59,7 +81,8 @@ function registerIpc(): Stoppable[] {
   registerWorkspaceHandlers(register, registry, listings, presets, () => mainWindow)
   registerRunHandlers(register, registry, runs, presets)
   registerSettingsHandlers(register, registry, presets)
-  return [runs, listings]
+  registerReportHandlers(register, reports, llmConfig)
+  return [runs, listings, reports]
 }
 
 /** Holds the quit until no test processes are left. */

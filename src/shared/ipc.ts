@@ -1,8 +1,11 @@
 // IPC channel names and the renderer-facing API are defined here and nowhere else.
 import type { ErrorCode } from './errors'
+import type { LlmPreview, ReportView } from './report'
 import type {
   Browser,
   Environment,
+  LlmConfigView,
+  LlmSettings,
   OutputStream,
   RecentWorkspace,
   RunSettings,
@@ -27,7 +30,16 @@ export const CHANNELS = {
   settingsUpdate: 'settings:update',
   envListProfiles: 'env:listProfiles',
   runOutput: 'run:output',
-  runStatus: 'run:status'
+  runStatus: 'run:status',
+  reportGet: 'report:get',
+  reportOpenNative: 'report:openNative',
+  llmGetConfig: 'llm:getConfig',
+  llmSetConfig: 'llm:setConfig',
+  llmTest: 'llm:test',
+  llmPreview: 'llm:preview',
+  llmAnalyze: 'llm:analyze',
+  llmCancel: 'llm:cancel',
+  llmProgress: 'llm:progress'
 } as const
 
 export type IpcResult<T> =
@@ -37,12 +49,34 @@ export type IpcResult<T> =
 export type RunOutputEvent = { runId: string; stream: OutputStream; chunk: string }
 export type RunStatusEvent = { runId: string; status: RunStatus; exitCode: number | null }
 
+export type LlmProgressEvent = {
+  runId: string
+  done: number
+  total: number
+  state: 'working' | 'finished' | 'cancelled'
+  error: string | null
+}
+
 export type ActiveRun = { runId: string; status: RunStatus }
 
 export type ListTarget = Environment & { browser: Browser | null }
 export type SettingsPatch = { baseUrlVar?: string; current?: RunSettings }
 
 export interface PlayRunApi {
+  report: {
+    get(runId: string): Promise<IpcResult<ReportView>>
+    openNative(runId: string): Promise<IpcResult<null>>
+  }
+  llm: {
+    getConfig(): Promise<IpcResult<LlmConfigView>>
+    /** An undefined key keeps the saved one; null removes it. */
+    setConfig(settings: LlmSettings, apiKey?: string | null): Promise<IpcResult<LlmConfigView>>
+    test(): Promise<IpcResult<null>>
+    preview(runId: string): Promise<IpcResult<LlmPreview>>
+    analyze(runId: string, digest: string): Promise<IpcResult<null>>
+    cancel(): Promise<IpcResult<null>>
+    onProgress(callback: (event: LlmProgressEvent) => void): () => void
+  }
   preset: {
     list(workspaceId: string): Promise<IpcResult<WorkspaceSettings>>
     save(

@@ -78,3 +78,21 @@ export const llmSettingsSchema = z
     baseUrl: z.string().max(2000).refine(isLlmServerUrl).nullable()
   })
   .refine((s) => (s.provider === 'openai') === (s.baseUrl !== null))
+
+// A run id names a folder, so only the exact shape the app creates is accepted.
+export const reportRunSchema = z.object({ runId: z.uuid() })
+export const llmAnalyzeSchema = z.object({
+  runId: z.uuid(),
+  digest: z.string().regex(/^[0-9a-f]{64}$/)
+})
+export const llmSetConfigSchema = z.object({
+  settings: llmSettingsSchema,
+  // Printable characters only, as it goes into a request header.
+  apiKey: z
+    .string()
+    .trim()
+    .max(500)
+    .regex(/^[\x21-\x7e]+$/)
+    .nullable()
+    .optional()
+})

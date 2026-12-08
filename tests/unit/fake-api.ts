@@ -1,7 +1,9 @@
 import { vi } from 'vitest'
-import type { PlayRunApi, RunStatusEvent } from '../../src/shared/ipc'
+import type { LlmProgressEvent, PlayRunApi, RunStatusEvent } from '../../src/shared/ipc'
+import type { LlmPreview } from '../../src/shared/report'
 import {
   DEFAULT_SETTINGS,
+  type LlmConfigView,
   type TestListing,
   type Workspace,
   type WorkspaceSettings
@@ -27,7 +29,18 @@ export const fail = (message: string) => ({
   error: { code: 'UNEXPECTED' as const, message }
 })
 
+export const llmConfig = (patch: Partial<LlmConfigView> = {}): LlmConfigView => ({
+  enabled: true, provider: 'anthropic', model: 'claude-opus-5-5', baseUrl: null,
+  hasKey: true, canStoreKey: true, ...patch
+})
+
+export const llmPreview = (patch: Partial<LlmPreview> = {}): LlmPreview => ({
+  destination: 'https://api.anthropic.com', model: 'claude-opus-5-5', system: 'sys',
+  items: [{ testId: 't1', title: 'pays', text: 'Test: pays' }], omitted: 0, digest: 'd1', ...patch
+})
+
 export function fakeApi() {
+  const progressListeners: ((event: LlmProgressEvent) => void)[] = []
   const statusListeners: ((event: RunStatusEvent) => void)[] = []
   const api = {
     preset: {
@@ -48,6 +61,24 @@ export function fakeApi() {
       trust: vi.fn<PlayRunApi['workspace']['trust']>(async (id) => ok(workspace({ id }))),
       listTests: vi.fn<PlayRunApi['workspace']['listTests']>(async () => ok(listing(['alpha'])))
     },
+    report: {
+      get: vi.fn<PlayRunApi['report']['get']>(async () =>
+        ok({ html: '<p>report</p>', failures: 1, explained: 0 })
+      ),
+      openNative: vi.fn<PlayRunApi['report']['openNative']>(async () => ok(null))
+    },
+    llm: {
+      getConfig: vi.fn<PlayRunApi['llm']['getConfig']>(async () => ok(llmConfig())),
+      setConfig: vi.fn<PlayRunApi['llm']['setConfig']>(async (settings) => ok(llmConfig(settings))),
+      test: vi.fn<PlayRunApi['llm']['test']>(async () => ok(null)),
+      preview: vi.fn<PlayRunApi['llm']['preview']>(async () => ok(llmPreview())),
+      analyze: vi.fn<PlayRunApi['llm']['analyze']>(async () => ok(null)),
+      cancel: vi.fn<PlayRunApi['llm']['cancel']>(async () => ok(null)),
+      onProgress: (callback: (event: LlmProgressEvent) => void) => {
+        progressListeners.push(callback)
+        return () => {}
+      }
+    },
     run: {
       start: vi.fn<PlayRunApi['run']['start']>(async () => ok({ runId: 'r1' })),
       cancel: vi.fn<PlayRunApi['run']['cancel']>(async () => ok(null)),
@@ -61,5 +92,9 @@ export function fakeApi() {
   }
   const emit = (runId: string, status: RunStatusEvent['status']) =>
     statusListeners.forEach((listener) => listener({ runId, status, exitCode: null }))
-  return { api, emit }
+  const progress = (event: Partial<LlmProgressEvent> = {}) =>
+    progressListeners.forEach((listener) =>
+      listener({ runId: 'r1', done: 0, total: 1, state: 'working', error: null, ...event })
+    )
+  return { api, emit, progress }
 }

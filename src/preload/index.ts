@@ -31,6 +31,20 @@ const api: PlayRunApi = {
     listProfiles: (workspaceId) =>
       ipcRenderer.invoke(CHANNELS.envListProfiles, { workspaceId })
   },
+  report: {
+    get: (runId) => ipcRenderer.invoke(CHANNELS.reportGet, { runId }),
+    openNative: (runId) => ipcRenderer.invoke(CHANNELS.reportOpenNative, { runId })
+  },
+  llm: {
+    getConfig: () => ipcRenderer.invoke(CHANNELS.llmGetConfig),
+    setConfig: (settings, apiKey) =>
+      ipcRenderer.invoke(CHANNELS.llmSetConfig, { settings, apiKey }),
+    test: () => ipcRenderer.invoke(CHANNELS.llmTest),
+    preview: (runId) => ipcRenderer.invoke(CHANNELS.llmPreview, { runId }),
+    analyze: (runId, digest) => ipcRenderer.invoke(CHANNELS.llmAnalyze, { runId, digest }),
+    cancel: () => ipcRenderer.invoke(CHANNELS.llmCancel),
+    onProgress: (callback) => subscribe(CHANNELS.llmProgress, callback)
+  },
   run: {
     start: (workspaceId, settings) =>
       ipcRenderer.invoke(CHANNELS.runStart, { workspaceId, settings }),
