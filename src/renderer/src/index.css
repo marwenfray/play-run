@@ -1,1 +1,38 @@
 @import 'tailwindcss';
+@import '@xterm/xterm/css/xterm.css';
+
+@theme {
+  --color-bench: #151a23;
+  --color-panel: #1d2430;
+  --color-rule: #303a4b;
+  --color-ink: #e7ebf0;
+  --color-muted: #96a3b8;
+  --color-cue: #f2b632;
+  --color-pass: #4cc38a;
+  --color-fail: #f2706f;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-bench text-ink text-sm antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-cue);
+  outline-offset: 2px;
+}
+
+button {
+  @apply cursor-pointer disabled:cursor-not-allowed disabled:opacity-45;
+}

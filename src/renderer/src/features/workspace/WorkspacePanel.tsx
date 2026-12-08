@@ -1,0 +1,59 @@
+import { isActive } from '../../stores/run-store'
+import { useRun, useWorkspace, workspaceStore } from '../../stores'
+import { TestTree } from './TestTree'
+
+export function WorkspacePanel() {
+  const { workspace, recents, listing, loading } = {
+    workspace: useWorkspace((s) => s.workspace),
+    recents: useWorkspace((s) => s.recents),
+    listing: useWorkspace((s) => s.listing),
+    loading: useWorkspace((s) => s.loading)
+  }
+  // Switching folders mid-run would detach the output from what is shown.
+  const busy = useRun(isActive)
+
+  return (
+    <aside className="flex w-72 shrink-0 flex-col border-r border-rule bg-panel">
+      <div className="p-3">
+        <button
+          className="w-full rounded border border-rule px-3 py-1.5 font-medium hover:border-muted"
+          disabled={busy}
+          onClick={() => void workspaceStore.getState().pick()}
+        >
+          Open folder
+        </button>
+      </div>
+
+      {recents.length > 0 && (
+        <nav aria-label="Recent folders" className="max-h-48 overflow-auto px-3 pb-3">
+          <h2 className="mb-1 font-semibold">Recent</h2>
+          <ul>
+            {recents.map((recent) => (
+              <li key={recent.id}>
+                <button
+                  className="w-full truncate rounded px-2 py-1 text-left hover:bg-bench aria-[current]:bg-bench aria-[current]:text-cue"
+                  aria-current={recent.id === workspace?.id || undefined}
+                  title={recent.rootPath}
+                  disabled={busy}
+                  onClick={() => void workspaceStore.getState().openRecent(recent.id)}
+                >
+                  {recent.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <section className="min-h-0 flex-1 overflow-auto border-t border-rule p-3">
+        <h2 className="mb-1 font-semibold">Tests</h2>
+        {!workspace && <p className="text-muted">Open a Playwright project to see its tests.</p>}
+        {workspace && !workspace.trusted && (
+          <p className="text-muted">Trust the folder to list its tests.</p>
+        )}
+        {loading && <p className="text-muted">Listing tests…</p>}
+        {listing && <TestTree suites={listing.suites} />}
+      </section>
+    </aside>
+  )
+}
