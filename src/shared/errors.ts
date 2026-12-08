@@ -8,6 +8,7 @@ export type ErrorCode =
   | 'LIST_FAILED'
   | 'ENV_FILE_UNAVAILABLE'
   | 'PRESET_LIMIT'
+  | 'REPORT_UNAVAILABLE'
   | 'INVALID_INPUT'
   | 'UNEXPECTED'
 

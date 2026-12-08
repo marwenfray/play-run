@@ -1,0 +1,508 @@
+{
+ "config": {
+  "argv": [
+   "C:\\Program Files\\nodejs\\node.exe",
+   "C:\\repo\\node_modules\\@playwright\\test\\cli.js",
+   "test",
+   "--reporter=json",
+   "--output=C:\\proj\\artifacts"
+  ],
+  "configFile": "C:\\proj\\playwright.config.ts",
+  "rootDir": "C:/proj/tests",
+  "failOnFlakyTests": false,
+  "forbidOnly": false,
+  "fullyParallel": false,
+  "globalSetup": null,
+  "globalTeardown": null,
+  "globalTimeout": 0,
+  "grep": {},
+  "grepInvert": null,
+  "maxFailures": 0,
+  "metadata": {
+   "actualWorkers": 1
+  },
+  "preserveOutput": "always",
+  "projects": [
+   {
+    "outputDir": "C:/proj/artifacts",
+    "repeatEach": 1,
+    "retries": 1,
+    "metadata": {
+     "actualWorkers": 1
+    },
+    "id": "alpha",
+    "name": "alpha",
+    "testDir": "C:/proj/tests",
+    "testIgnore": [],
+    "testMatch": [
+     "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+    ],
+    "timeout": 30000
+   }
+  ],
+  "filteredProjects": [
+   {
+    "grep": {},
+    "grepInvert": null,
+    "outputDir": "C:\\proj\\artifacts",
+    "repeatEach": 1,
+    "retries": 1,
+    "metadata": {
+     "actualWorkers": 1
+    },
+    "name": "alpha",
+    "testDir": "C:\\proj\\tests",
+    "snapshotDir": "C:\\proj\\tests",
+    "testIgnore": [],
+    "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+    "timeout": 30000,
+    "use": {
+     "channel": "msedge",
+     "screenshot": "only-on-failure"
+    },
+    "dependencies": [],
+    "ignoreSnapshots": false,
+    "__projectId": "alpha"
+   }
+  ],
+  "quiet": false,
+  "reporter": [
+   [
+    "json"
+   ]
+  ],
+  "reportSlowTests": {
+   "max": 5,
+   "threshold": 300000
+  },
+  "shard": null,
+  "tags": [],
+  "updateSnapshots": "default",
+  "updateSourceMethod": "patch",
+  "version": "1.65.2",
+  "workers": 1,
+  "webServer": null
+ },
+ "suites": [
+  {
+   "title": "a.spec.ts",
+   "file": "a.spec.ts",
+   "column": 0,
+   "line": 0,
+   "specs": [],
+   "suites": [
+    {
+     "title": "checkout",
+     "file": "a.spec.ts",
+     "line": 2,
+     "column": 6,
+     "specs": [
+      {
+       "title": "pays",
+       "ok": false,
+       "tags": [],
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [],
+         "expectedStatus": "passed",
+         "projectId": "alpha",
+         "projectName": "alpha",
+         "results": [
+          {
+           "workerIndex": 0,
+           "parallelIndex": 0,
+           "status": "failed",
+           "duration": 1704,
+           "error": {
+            "message": "TimeoutError: locator.click: Timeout 1000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Pay now' })\u001b[22m\n",
+            "stack": "TimeoutError: locator.click: Timeout 1000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Pay now' })\u001b[22m\n\n    at C:\\proj\\tests\\a.spec.ts:5:94\n    at C:\\proj\\tests\\a.spec.ts:5:5",
+            "location": {
+             "file": "C:\\proj\\tests\\a.spec.ts",
+             "column": 94,
+             "line": 5
+            },
+            "snippet": " \u001b[90m 3 |\u001b[39m   test(\u001b[32m'pays'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 4 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'open cart'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39msetContent(\u001b[32m'<button>Buy</button>'\u001b[39m) })\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 5 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'pay'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Pay now'\u001b[39m })\u001b[33m.\u001b[39mclick({ timeout\u001b[33m:\u001b[39m \u001b[35m1000\u001b[39m }) })\n \u001b[90m   |\u001b[39m                                                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 6 |\u001b[39m   })\n \u001b[90m 7 |\u001b[39m   test(\u001b[32m'wobbles'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m { expect(test\u001b[33m.\u001b[39minfo()\u001b[33m.\u001b[39mretry)\u001b[33m.\u001b[39mtoBe(\u001b[35m1\u001b[39m) })\n \u001b[90m 8 |\u001b[39m   test\u001b[33m.\u001b[39mskip(\u001b[32m'later'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {})"
+           },
+           "errors": [
+            {
+             "location": {
+              "file": "C:\\proj\\tests\\a.spec.ts",
+              "column": 94,
+              "line": 5
+             },
+             "message": "TimeoutError: locator.click: Timeout 1000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Pay now' })\u001b[22m\n\n\n  3 |   test('pays', async ({ page }) => {\n  4 |     await test.step('open cart', async () => { await page.setContent('<button>Buy</button>') })\n> 5 |     await test.step('pay', async () => { await page.getByRole('button', { name: 'Pay now' }).click({ timeout: 1000 }) })\n    |                                                                                              ^\n  6 |   })\n  7 |   test('wobbles', () => { expect(test.info().retry).toBe(1) })\n  8 |   test.skip('later', () => {})\n    at C:\\proj\\tests\\a.spec.ts:5:94\n    at C:\\proj\\tests\\a.spec.ts:5:5"
+            }
+           ],
+           "stdout": [],
+           "stderr": [],
+           "retry": 0,
+           "steps": [
+            {
+             "title": "open cart",
+             "duration": 47
+            },
+            {
+             "title": "pay",
+             "duration": 1013,
+             "error": {
+              "message": "TimeoutError: locator.click: Timeout 1000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Pay now' })\u001b[22m\n",
+              "stack": "TimeoutError: locator.click: Timeout 1000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Pay now' })\u001b[22m\n\n    at C:\\proj\\tests\\a.spec.ts:5:94\n    at C:\\proj\\tests\\a.spec.ts:5:5",
+              "location": {
+               "file": "C:\\proj\\tests\\a.spec.ts",
+               "column": 94,
+               "line": 5
+              },
+              "snippet": " \u001b[90m 3 |\u001b[39m   test(\u001b[32m'pays'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 4 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'open cart'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39msetContent(\u001b[32m'<button>Buy</button>'\u001b[39m) })\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 5 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'pay'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Pay now'\u001b[39m })\u001b[33m.\u001b[39mclick({ timeout\u001b[33m:\u001b[39m \u001b[35m1000\u001b[39m }) })\n \u001b[90m   |\u001b[39m                                                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 6 |\u001b[39m   })\n \u001b[90m 7 |\u001b[39m   test(\u001b[32m'wobbles'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m { expect(test\u001b[33m.\u001b[39minfo()\u001b[33m.\u001b[39mretry)\u001b[33m.\u001b[39mtoBe(\u001b[35m1\u001b[39m) })\n \u001b[90m 8 |\u001b[39m   test\u001b[33m.\u001b[39mskip(\u001b[32m'later'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {})"
+             }
+            }
+           ],
+           "startTime": "2026-12-08T18:10:33.621Z",
+           "annotations": [],
+           "attachments": [
+            {
+             "name": "screenshot",
+             "contentType": "image/png",
+             "path": "C:\\proj\\artifacts\\a-checkout-pays-alpha\\test-failed-1.png"
+            },
+            {
+             "name": "error-context",
+             "contentType": "text/markdown",
+             "path": "C:\\proj\\artifacts\\a-checkout-pays-alpha\\error-context.md"
+            }
+           ],
+           "errorLocation": {
+            "file": "C:\\proj\\tests\\a.spec.ts",
+            "column": 94,
+            "line": 5
+           }
+          },
+          {
+           "workerIndex": 1,
+           "parallelIndex": 0,
+           "status": "failed",
+           "duration": 1483,
+           "error": {
+            "message": "TimeoutError: locator.click: Timeout 1000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Pay now' })\u001b[22m\n",
+            "stack": "TimeoutError: locator.click: Timeout 1000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Pay now' })\u001b[22m\n\n    at C:\\proj\\tests\\a.spec.ts:5:94\n    at C:\\proj\\tests\\a.spec.ts:5:5",
+            "location": {
+             "file": "C:\\proj\\tests\\a.spec.ts",
+             "column": 94,
+             "line": 5
+            },
+            "snippet": " \u001b[90m 3 |\u001b[39m   test(\u001b[32m'pays'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 4 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'open cart'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39msetContent(\u001b[32m'<button>Buy</button>'\u001b[39m) })\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 5 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'pay'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Pay now'\u001b[39m })\u001b[33m.\u001b[39mclick({ timeout\u001b[33m:\u001b[39m \u001b[35m1000\u001b[39m }) })\n \u001b[90m   |\u001b[39m                                                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 6 |\u001b[39m   })\n \u001b[90m 7 |\u001b[39m   test(\u001b[32m'wobbles'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m { expect(test\u001b[33m.\u001b[39minfo()\u001b[33m.\u001b[39mretry)\u001b[33m.\u001b[39mtoBe(\u001b[35m1\u001b[39m) })\n \u001b[90m 8 |\u001b[39m   test\u001b[33m.\u001b[39mskip(\u001b[32m'later'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {})"
+           },
+           "errors": [
+            {
+             "location": {
+              "file": "C:\\proj\\tests\\a.spec.ts",
+              "column": 94,
+              "line": 5
+             },
+             "message": "TimeoutError: locator.click: Timeout 1000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Pay now' })\u001b[22m\n\n\n  3 |   test('pays', async ({ page }) => {\n  4 |     await test.step('open cart', async () => { await page.setContent('<button>Buy</button>') })\n> 5 |     await test.step('pay', async () => { await page.getByRole('button', { name: 'Pay now' }).click({ timeout: 1000 }) })\n    |                                                                                              ^\n  6 |   })\n  7 |   test('wobbles', () => { expect(test.info().retry).toBe(1) })\n  8 |   test.skip('later', () => {})\n    at C:\\proj\\tests\\a.spec.ts:5:94\n    at C:\\proj\\tests\\a.spec.ts:5:5"
+            }
+           ],
+           "stdout": [],
+           "stderr": [],
+           "retry": 1,
+           "steps": [
+            {
+             "title": "open cart",
+             "duration": 18
+            },
+            {
+             "title": "pay",
+             "duration": 1017,
+             "error": {
+              "message": "TimeoutError: locator.click: Timeout 1000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Pay now' })\u001b[22m\n",
+              "stack": "TimeoutError: locator.click: Timeout 1000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Pay now' })\u001b[22m\n\n    at C:\\proj\\tests\\a.spec.ts:5:94\n    at C:\\proj\\tests\\a.spec.ts:5:5",
+              "location": {
+               "file": "C:\\proj\\tests\\a.spec.ts",
+               "column": 94,
+               "line": 5
+              },
+              "snippet": " \u001b[90m 3 |\u001b[39m   test(\u001b[32m'pays'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {\n \u001b[90m 4 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'open cart'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39msetContent(\u001b[32m'<button>Buy</button>'\u001b[39m) })\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 5 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'pay'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Pay now'\u001b[39m })\u001b[33m.\u001b[39mclick({ timeout\u001b[33m:\u001b[39m \u001b[35m1000\u001b[39m }) })\n \u001b[90m   |\u001b[39m                                                                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 6 |\u001b[39m   })\n \u001b[90m 7 |\u001b[39m   test(\u001b[32m'wobbles'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m { expect(test\u001b[33m.\u001b[39minfo()\u001b[33m.\u001b[39mretry)\u001b[33m.\u001b[39mtoBe(\u001b[35m1\u001b[39m) })\n \u001b[90m 8 |\u001b[39m   test\u001b[33m.\u001b[39mskip(\u001b[32m'later'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {})"
+             }
+            }
+           ],
+           "startTime": "2026-12-08T18:10:37.173Z",
+           "annotations": [],
+           "attachments": [
+            {
+             "name": "screenshot",
+             "contentType": "image/png",
+             "path": "C:\\proj\\artifacts\\a-checkout-pays-alpha-retry1\\test-failed-1.png"
+            },
+            {
+             "name": "error-context",
+             "contentType": "text/markdown",
+             "path": "C:\\proj\\artifacts\\a-checkout-pays-alpha-retry1\\error-context.md"
+            }
+           ],
+           "errorLocation": {
+            "file": "C:\\proj\\tests\\a.spec.ts",
+            "column": 94,
+            "line": 5
+           }
+          }
+         ],
+         "status": "unexpected"
+        }
+       ],
+       "id": "4bb17c2992a2b9ccc470-9ec553f0939599fc3c71",
+       "file": "a.spec.ts",
+       "line": 3,
+       "column": 3
+      },
+      {
+       "title": "wobbles",
+       "ok": true,
+       "tags": [],
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [],
+         "expectedStatus": "passed",
+         "projectId": "alpha",
+         "projectName": "alpha",
+         "results": [
+          {
+           "workerIndex": 2,
+           "parallelIndex": 0,
+           "status": "failed",
+           "duration": 10,
+           "error": {
+            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m",
+            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n    at C:\\proj\\tests\\a.spec.ts:7:53",
+            "location": {
+             "file": "C:\\proj\\tests\\a.spec.ts",
+             "column": 53,
+             "line": 7
+            },
+            "snippet": " \u001b[90m  5 |\u001b[39m     \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'pay'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m { \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Pay now'\u001b[39m })\u001b[33m.\u001b[39mclick({ timeout\u001b[33m:\u001b[39m \u001b[35m1000\u001b[39m }) })\n \u001b[90m  6 |\u001b[39m   })\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m  7 |\u001b[39m   test(\u001b[32m'wobbles'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m { expect(test\u001b[33m.\u001b[39minfo()\u001b[33m.\u001b[39mretry)\u001b[33m.\u001b[39mtoBe(\u001b[35m1\u001b[39m) })\n \u001b[90m    |\u001b[39m                                                     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m  8 |\u001b[39m   test\u001b[33m.\u001b[39mskip(\u001b[32m'later'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {})\n \u001b[90m  9 |\u001b[39m   test(\u001b[32m'known bug'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m { test\u001b[33m.\u001b[39mfail() })\n \u001b[90m 10 |\u001b[39m   test(\u001b[32m'works'\u001b[39m\u001b[33m,\u001b[39m () \u001b[33m=>\u001b[39m {})"
+           },
+           "errors": [
+            {
+             "location": {
+              "file": "C:\\proj\\tests\\a.spec.ts",
+              "column": 53,
+              "line": 7
+             },
+             "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\n   5 |     await test.step('pay', async () => { await page.getByRole('button', { name: 'Pay now' }).click({ timeout: 1000 }) })\n   6 |   })\n>  7 |   test('wobbles', () => { expect(test.info().retry).toBe(1) })\n     |                                                     ^\n   8 |   test.skip('later', () => {})\n   9 |   test('known bug', () => { test.fail() })\n  10 |   test('works', () => {})\n    at C:\\proj\\tests\\a.spec.ts:7:53"
+            }
+           ],
+           "stdout": [],
+           "stderr": [],
+           "retry": 0,
+           "startTime": "2026-12-08T18:10:40.242Z",
+           "annotations": [],
+           "attachments": [
+            {
+             "name": "error-context",
+             "contentType": "text/markdown",
+             "path": "C:\\proj\\artifacts\\a-checkout-wobbles-alpha\\error-context.md"
+            }
+           ],
+           "errorLocation": {
+            "file": "C:\\proj\\tests\\a.spec.ts",
+            "column": 53,
+            "line": 7
+           }
+          },
+          {
+           "workerIndex": 3,
+           "parallelIndex": 0,
+           "status": "passed",
+           "duration": 7,
+           "errors": [],
+           "stdout": [],
+           "stderr": [],
+           "retry": 1,
+           "startTime": "2026-12-08T18:10:40.923Z",
+           "annotations": [],
+           "attachments": []
+          }
+         ],
+         "status": "flaky"
+        }
+       ],
+       "id": "4bb17c2992a2b9ccc470-05137947a4b8c15348b8",
+       "file": "a.spec.ts",
+       "line": 7,
+       "column": 3
+      },
+      {
+       "title": "later",
+       "ok": true,
+       "tags": [],
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [
+          {
+           "type": "skip",
+           "location": {
+            "file": "C:\\proj\\tests\\a.spec.ts",
+            "line": 8,
+            "column": 8
+           }
+          }
+         ],
+         "expectedStatus": "skipped",
+         "projectId": "alpha",
+         "projectName": "alpha",
+         "results": [
+          {
+           "workerIndex": 3,
+           "parallelIndex": 0,
+           "status": "skipped",
+           "duration": 0,
+           "errors": [],
+           "stdout": [],
+           "stderr": [],
+           "retry": 0,
+           "startTime": "2026-12-08T18:10:40.974Z",
+           "annotations": [
+            {
+             "type": "skip",
+             "location": {
+              "file": "C:\\proj\\tests\\a.spec.ts",
+              "line": 8,
+              "column": 8
+             }
+            }
+           ],
+           "attachments": []
+          }
+         ],
+         "status": "skipped"
+        }
+       ],
+       "id": "4bb17c2992a2b9ccc470-9c61859b92194d8d1608",
+       "file": "a.spec.ts",
+       "line": 8,
+       "column": 8
+      },
+      {
+       "title": "known bug",
+       "ok": false,
+       "tags": [],
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [
+          {
+           "type": "fail",
+           "location": {
+            "file": "C:\\proj\\tests\\a.spec.ts",
+            "line": 9,
+            "column": 34
+           }
+          }
+         ],
+         "expectedStatus": "failed",
+         "projectId": "alpha",
+         "projectName": "alpha",
+         "results": [
+          {
+           "workerIndex": 3,
+           "parallelIndex": 0,
+           "status": "passed",
+           "duration": 2,
+           "errors": [],
+           "stdout": [],
+           "stderr": [],
+           "retry": 0,
+           "startTime": "2026-12-08T18:10:40.974Z",
+           "annotations": [
+            {
+             "type": "fail",
+             "location": {
+              "file": "C:\\proj\\tests\\a.spec.ts",
+              "line": 9,
+              "column": 34
+             }
+            }
+           ],
+           "attachments": []
+          },
+          {
+           "workerIndex": 4,
+           "parallelIndex": 0,
+           "status": "passed",
+           "duration": 7,
+           "errors": [],
+           "stdout": [],
+           "stderr": [],
+           "retry": 1,
+           "startTime": "2026-12-08T18:10:41.650Z",
+           "annotations": [
+            {
+             "type": "fail",
+             "location": {
+              "file": "C:\\proj\\tests\\a.spec.ts",
+              "line": 9,
+              "column": 34
+             }
+            }
+           ],
+           "attachments": []
+          }
+         ],
+         "status": "unexpected"
+        }
+       ],
+       "id": "4bb17c2992a2b9ccc470-3af48223a5f1e4429d77",
+       "file": "a.spec.ts",
+       "line": 9,
+       "column": 3
+      },
+      {
+       "title": "works",
+       "ok": true,
+       "tags": [],
+       "tests": [
+        {
+         "timeout": 30000,
+         "annotations": [],
+         "expectedStatus": "passed",
+         "projectId": "alpha",
+         "projectName": "alpha",
+         "results": [
+          {
+           "workerIndex": 5,
+           "parallelIndex": 0,
+           "status": "passed",
+           "duration": 4,
+           "errors": [],
+           "stdout": [],
+           "stderr": [],
+           "retry": 0,
+           "startTime": "2026-12-08T18:10:42.374Z",
+           "annotations": [],
+           "attachments": []
+          }
+         ],
+         "status": "expected"
+        }
+       ],
+       "id": "4bb17c2992a2b9ccc470-a950e1a0105cf53aacc3",
+       "file": "a.spec.ts",
+       "line": 10,
+       "column": 3
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "errors": [],
+ "stats": {
+  "startTime": "2026-12-08T18:10:33.018Z",
+  "duration": 9436.505,
+  "expected": 1,
+  "skipped": 1,
+  "unexpected": 2,
+  "flaky": 1
+ }
+}

@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { RunMeta } from '../../shared/report'
 import type { Environment, OutputStream, RunOptions, RunStatus } from '../../shared/types'
 import { resolvePlaywright } from '../workspace/resolve-playwright'
 import { buildTestCommand } from './build-args'
@@ -46,6 +47,11 @@ export async function startRun(input: RunInput, handlers: RunHandlers): Promise<
     systemEnv
   })
   await mkdir(input.runDir, { recursive: true })
+  const meta: RunMeta = {
+    workspaceRoot: input.workspaceRoot,
+    envFile: input.environment?.envFile ?? null
+  }
+  await writeFile(join(input.runDir, 'run.json'), JSON.stringify(meta))
   const { args, env } = buildTestCommand({ ...input, cliPath, baseEnv })
 
   const child = spawn(node, args, {

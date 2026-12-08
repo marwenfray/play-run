@@ -70,6 +70,9 @@ describe('startRun', () => {
     const { session, output } = await run('fails')
     expect(await session.done).toEqual({ status: 'failed', exitCode: 1 })
     expect(output.stdout).toContain('\u001b[')
+    // The report needs to know where the run happened.
+    const meta = JSON.parse(await readFile(join(tmp, 'run', 'run.json'), 'utf8'))
+    expect(meta).toEqual({ workspaceRoot: fixture, envFile: null })
   })
 
   it('cancels and leaves no processes', async () => {

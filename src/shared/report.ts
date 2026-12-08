@@ -1,0 +1,26 @@
+export type Outcome = 'passed' | 'failed' | 'flaky' | 'skipped'
+
+export type ReportTest = {
+  id: string
+  titlePath: string[]
+  project: string
+  file: string
+  line: number
+  outcome: Outcome
+  durationMs: number
+  retries: number
+  error: { message: string; stack: string; snippet: string } | null
+  steps: { title: string; durationMs: number; failed: boolean }[]
+  attachments: { name: string; contentType: string; path: string | null }[]
+}
+
+export type RunReport = {
+  startedAt: string
+  durationMs: number
+  counts: Record<Outcome, number>
+  errors: string[]
+  tests: ReportTest[]
+}
+
+/** How a run was made. Never holds env values. */
+export type RunMeta = { workspaceRoot: string; envFile: string | null }
