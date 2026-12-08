@@ -38,6 +38,22 @@ describe('parseResults', () => {
     expect(JSON.stringify(parseResults(sample()))).not.toContain('\\u001b')
   })
 
+  it('says each thing once: no code frame in the message, no message in the stack', () => {
+    const { error } = byTitle('pays')
+    expect(error!.message).not.toContain('^')
+    expect(error!.stack).not.toContain('locator.click: Timeout')
+    expect(error!.stack.startsWith('at ')).toBe(true)
+  })
+
+  it('lists every soft failure, and leaves the code to those messages', () => {
+    const json = sample()
+    const result = json.suites[0].suites[0].specs[0].tests[0].results.at(-1)
+    result.errors = [{ message: 'first soft failure' }, { message: 'second soft failure' }]
+    const { error } = parseResults(json).tests.find((t) => t.titlePath.at(-1) === 'pays')!
+    expect(error!.message).toBe(['first soft failure', 'second soft failure'].join(String.fromCharCode(10, 10)))
+    expect(error!.snippet).toBe('')
+  })
+
   it('explains a test that was expected to fail but passed', () => {
     expect(byTitle('known bug')).toMatchObject({
       outcome: 'failed',

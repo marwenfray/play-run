@@ -47,3 +47,5 @@ storage paths and secrets from the caller.
 - Spawn with an argument array, never `shell: true`.
 - No project code runs before the user trusts the folder.
 - Treat test output and LLM output as untrusted text.
+- Nothing goes to a model without a preview; env values never do (`src/core/llm/redact.ts`).
+- The API key never reaches the renderer, and is bound to the server it was saved for.

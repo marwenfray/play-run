@@ -77,12 +77,20 @@ function toTest(
 
   let error: ReportTest['error'] = null
   if (errors.length > 0) {
-    // `error` carries the stack and snippet; `errors` lists every soft failure.
+    // `error` is the first failure without its code frame; `errors` has all of them, with
+    // frames. The latter is only needed when there are several (soft assertions).
+    const several = errors.length > 1
     const first = last?.error ?? errors[0]
+    const message = several
+      ? clean(errors.map((e) => e.message ?? e.value ?? '').join('\n\n'))
+      : clean(first.message ?? first.value ?? errors[0].message)
+    const stack = clean(first.stack)
+    const head = clean(first.message)
     error = {
-      message: clean(errors.map((e) => e.message ?? e.value ?? '').join('\n\n')),
-      stack: clean(first.stack),
-      snippet: clean(first.snippet)
+      message,
+      // The stack starts by repeating the message.
+      stack: head && stack.startsWith(head) ? stack.slice(head.length).trim() : stack,
+      snippet: several ? '' : clean(first.snippet)
     }
   } else if (outcome === 'failed') {
     const message =

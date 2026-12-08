@@ -79,6 +79,9 @@ src/renderer/  React UI                                 -> shared
 - macOS/Linux: Node installed by a version manager may not be found when the app is
   launched from the desktop. To be fixed and tested on those platforms.
 - The base URL variable only has an effect if the config reads it; the app warns.
+- Redaction before an LLM call is pattern-based: it can miss secrets, keeps values
+  under 4 characters, and does not know values changed after the run.
+- Only the latest run's report can be opened in the app.
 
 ## IPC contract
 
