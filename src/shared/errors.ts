@@ -6,6 +6,7 @@ export type ErrorCode =
   | 'RUN_IN_PROGRESS'
   | 'NOT_FOUND'
   | 'LIST_FAILED'
+  | 'ENV_FILE_UNAVAILABLE'
   | 'INVALID_INPUT'
   | 'UNEXPECTED'
 
