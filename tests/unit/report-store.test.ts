@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createReportStore, followRuns } from '../../src/renderer/src/stores/report-store'
 import { createRunStore } from '../../src/renderer/src/stores/run-store'
 import { createWorkspaceStore } from '../../src/renderer/src/stores/workspace-store'
-import { fail, fakeApi, llmPreview, ok } from './fake-api'
+import { fail, fakeApi, llmConfig, llmPreview, ok } from './fake-api'
 
 const settings = { enabled: true, provider: 'anthropic' as const, model: 'claude-opus-5-5', baseUrl: null }
 const settle = () => new Promise((done) => setTimeout(done))
@@ -132,6 +132,20 @@ describe('report store', () => {
     expect(await store.getState().saveConfig(settings, 'sk-typed-key')).toBe(true)
     expect(api.llm.setConfig).toHaveBeenCalledWith(settings, 'sk-typed-key')
     expect(JSON.stringify(store.getState())).not.toContain('sk-typed-key')
+  })
+
+  it('says that saving stopped the explanations', async () => {
+    const { store, api, progress } = await opened()
+    await store.getState().requestPreview()
+    await store.getState().confirmSend()
+    api.llm.setConfig.mockImplementationOnce(async (next) => {
+      progress({ state: 'cancelled' })
+      return ok(llmConfig(next))
+    })
+    await store.getState().saveConfig({ ...settings, enabled: false })
+    expect(store.getState().notice).toBe('Saved. Explaining was stopped.')
+    await store.getState().saveConfig(settings)
+    expect(store.getState().notice).toBe('Saved.')
   })
 
   it('explains invalid settings without sending them', async () => {

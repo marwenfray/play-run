@@ -175,6 +175,44 @@ describe('report service', () => {
     expect(events.at(-1)).toMatchObject({ state: 'cancelled', error: null })
   })
 
+  /** A batch that is waiting for the model's first answer. */
+  async function explaining() {
+    const signals: AbortSignal[] = []
+    const run = setup(
+      (_system, _user, signal) =>
+        new Promise((_resolve, reject) => {
+          signals.push(signal)
+          signal.addEventListener('abort', () => reject(signal.reason))
+        })
+    )
+    await run.config.set(local, 'first-key')
+    await run.service.analyze(runId, (await run.service.preview(runId)).digest)
+    await vi.waitFor(() => expect(signals).toHaveLength(1))
+    return { ...run, signals }
+  }
+
+  it.each<[string, LlmSettings, (string | null)?]>([
+    ['explanations are turned off', { ...local, enabled: false }],
+    ['the key is removed', local, null],
+    ['the key is replaced', local, 'second-key'],
+    ['the server changes', { ...local, baseUrl: 'http://localhost:2/v1' }],
+    ['the model changes', { ...local, model: 'other' }]
+  ])('stops sending when %s', async (_name, settings, apiKey) => {
+    const { service, signals, events, spy } = await explaining()
+    await service.setConfig(settings, apiKey)
+    // Over by the time the save returns, so the app can say so.
+    expect(events.at(-1)).toMatchObject({ state: 'cancelled' })
+    expect(signals[0].aborted).toBe(true)
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
+
+  it('carries on when saving changes nothing', async () => {
+    const { service, signals } = await explaining()
+    expect(await service.setConfig(local)).toMatchObject({ enabled: true, hasKey: true })
+    expect(signals[0].aborted).toBe(false)
+    await service.cancel()
+  })
+
   it('turns a failed connection test into a clear error', async () => {
     const { service, config, createProvider } = setup()
     await config.set(local)

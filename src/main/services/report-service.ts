@@ -78,7 +78,24 @@ export function createReportService(deps: {
     await running?.done
   }
 
+  /** Whether a batch started under the old settings should no longer be sending. */
+  function endsBatch(before: LlmSettings, after: LlmSettings, apiKey?: string | null): boolean {
+    return (
+      !after.enabled ||
+      apiKey !== undefined ||
+      after.provider !== before.provider ||
+      after.baseUrl !== before.baseUrl ||
+      after.model !== before.model
+    )
+  }
+
   return {
+    async setConfig(settings: LlmSettings, apiKey?: string | null): Promise<LlmConfigView> {
+      // Stopped before saving, so a new key can never meet the old server.
+      if (active && endsBatch(await deps.config.get(), settings, apiKey)) await stop()
+      return deps.config.set(settings, apiKey)
+    },
+
     async get(runId: string): Promise<ReportView> {
       const dir = runDir(runId)
       const { report } = await readRun(dir)

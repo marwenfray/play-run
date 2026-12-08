@@ -18,7 +18,7 @@ export function registerReportHandlers(
   register(CHANNELS.reportOpenNative, reportRunSchema, ({ runId }) => reports.openNative(runId))
   register(CHANNELS.llmGetConfig, noInputSchema, () => config.get())
   register(CHANNELS.llmSetConfig, llmSetConfigSchema, ({ settings, apiKey }) =>
-    config.set(settings, apiKey)
+    reports.setConfig(settings, apiKey)
   )
   register(CHANNELS.llmTest, noInputSchema, () => reports.test())
   register(CHANNELS.llmPreview, reportRunSchema, ({ runId }) => reports.preview(runId))

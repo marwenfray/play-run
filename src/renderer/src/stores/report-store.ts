@@ -96,12 +96,16 @@ export function createReportStore(api: PlayRunApi) {
           set({ error: problem, notice: null })
           return false
         }
+        const wasExplaining = get().progress !== null
         const result = await api.llm.setConfig(settings, apiKey)
         if (!result.ok) {
           set({ error: result.error.message, notice: null })
           return false
         }
-        set({ config: result.data, error: null, notice: 'Saved.' })
+        // The batch ends before the reply, if these settings ended it.
+        const stopped = wasExplaining && get().progress === null
+        const notice = stopped ? 'Saved. Explaining was stopped.' : 'Saved.'
+        set({ config: result.data, error: null, notice })
         return true
       },
 
