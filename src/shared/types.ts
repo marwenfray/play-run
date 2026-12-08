@@ -53,6 +53,15 @@ export type RunStatus = 'queued' | 'running' | 'passed' | 'failed' | 'cancelled'
 
 export type OutputStream = 'stdout' | 'stderr'
 
+export type LlmProviderId = 'anthropic' | 'openai'
+/** `baseUrl` is only used by OpenAI-compatible servers. */
+export type LlmSettings = {
+  enabled: boolean
+  provider: LlmProviderId
+  model: string
+  baseUrl: string | null
+}
+
 export type TestCase = { title: string; line: number; tags: string[] }
 export type SuiteNode = { title: string; file: string; tests: TestCase[]; suites: SuiteNode[] }
 export type TestListing = {
