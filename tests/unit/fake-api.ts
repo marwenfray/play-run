@@ -1,6 +1,18 @@
 import { vi } from 'vitest'
 import type { PlayRunApi, RunStatusEvent } from '../../src/shared/ipc'
-import type { TestListing, Workspace } from '../../src/shared/types'
+import {
+  DEFAULT_SETTINGS,
+  type TestListing,
+  type Workspace,
+  type WorkspaceSettings
+} from '../../src/shared/types'
+
+export const workspaceSettings = (patch: Partial<WorkspaceSettings> = {}): WorkspaceSettings => ({
+  baseUrlVar: 'BASE_URL',
+  current: DEFAULT_SETTINGS,
+  presets: [],
+  ...patch
+})
 
 export const workspace = (patch: Partial<Workspace> = {}): Workspace => ({
   id: 'a', name: 'a', rootPath: '/a', configPath: '/a/playwright.config.ts',
@@ -18,6 +30,17 @@ export const fail = (message: string) => ({
 export function fakeApi() {
   const statusListeners: ((event: RunStatusEvent) => void)[] = []
   const api = {
+    preset: {
+      list: vi.fn<PlayRunApi['preset']['list']>(async () => ok(workspaceSettings())),
+      save: vi.fn<PlayRunApi['preset']['save']>(async () => ok(workspaceSettings())),
+      delete: vi.fn<PlayRunApi['preset']['delete']>(async () => ok(workspaceSettings()))
+    },
+    settings: {
+      update: vi.fn<PlayRunApi['settings']['update']>(async () => ok(workspaceSettings()))
+    },
+    env: {
+      listProfiles: vi.fn<PlayRunApi['env']['listProfiles']>(async () => ok([]))
+    },
     workspace: {
       pick: vi.fn<PlayRunApi['workspace']['pick']>(async () => ok(workspace())),
       openRecent: vi.fn<PlayRunApi['workspace']['openRecent']>(async (id) => ok(workspace({ id }))),

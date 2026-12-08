@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { canCancel, createRunStore, isActive } from '../../src/renderer/src/stores/run-store'
+import { DEFAULT_SETTINGS } from '../../src/shared/types'
 import { fail, fakeApi, ok } from './fake-api'
 
-const options = { projects: [], workers: null, headed: false, grep: null, grepInvert: null, browser: null }
+const options = DEFAULT_SETTINGS
 
 describe('run store', () => {
   it('applies status events that arrive before start resolves', async () => {

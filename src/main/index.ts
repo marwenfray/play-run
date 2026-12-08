@@ -1,8 +1,9 @@
 import { join } from 'node:path'
 import { app, BrowserWindow, ipcMain, Menu, session } from 'electron'
-import { createWorkspaceRegistry, listTests, startRun } from '../core'
+import { createPresetStore, createWorkspaceRegistry, listTests, startRun } from '../core'
 import { wrapHandler, type Register } from './ipc/handle'
 import { registerRunHandlers } from './ipc/run'
+import { registerSettingsHandlers } from './ipc/settings'
 import { registerWorkspaceHandlers } from './ipc/workspace'
 import { buildMenuTemplate } from './menu'
 import { createListingManager } from './services/listing-manager'
@@ -36,6 +37,7 @@ type Stoppable = { cancelAll(): Promise<void> }
 function registerIpc(): Stoppable[] {
   const userData = app.getPath('userData')
   const registry = createWorkspaceRegistry(join(userData, 'workspaces.json'))
+  const presets = createPresetStore(join(userData, 'presets.json'))
   const runs = createRunManager({
     startRun,
     runsDir: join(userData, 'runs'),
@@ -54,8 +56,9 @@ function registerIpc(): Stoppable[] {
       )
     )
   }
-  registerWorkspaceHandlers(register, registry, listings, () => mainWindow)
-  registerRunHandlers(register, registry, runs)
+  registerWorkspaceHandlers(register, registry, listings, presets, () => mainWindow)
+  registerRunHandlers(register, registry, runs, presets)
+  registerSettingsHandlers(register, registry, presets)
   return [runs, listings]
 }
 

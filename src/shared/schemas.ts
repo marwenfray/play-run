@@ -36,5 +36,23 @@ export const environmentSchema = z.object({
 })
 export const runSettingsSchema = runOptionsSchema.extend(environmentSchema.shape)
 
-export const runStartSchema = z.object({ workspaceId: id, options: runOptionsSchema })
+export const runStartSchema = z.object({ workspaceId: id, settings: runSettingsSchema })
+export const listTestsSchema = z.object({
+  id,
+  target: environmentSchema.extend({ browser: z.enum(BROWSERS).nullable() })
+})
+export const workspaceIdSchema = z.object({ workspaceId: id })
+export const presetSaveSchema = z.object({
+  workspaceId: id,
+  name: presetNameSchema,
+  settings: runSettingsSchema
+})
+export const presetDeleteSchema = z.object({ workspaceId: id, presetId: id })
+export const settingsUpdateSchema = z.object({
+  workspaceId: id,
+  patch: z.object({
+    baseUrlVar: baseUrlVarSchema.optional(),
+    current: runSettingsSchema.optional()
+  })
+})
 export const runCancelSchema = z.object({ runId: id })

@@ -20,8 +20,8 @@ export function RunControls() {
   const ready = useWorkspace((s) => Boolean(s.workspace?.trusted))
 
   const run = () => {
-    const { workspace, options } = workspaceStore.getState()
-    if (workspace) void runStore.getState().start(workspace.id, options)
+    const { workspace, settings } = workspaceStore.getState()
+    if (workspace) void runStore.getState().start(workspace.id, settings)
   }
 
   return (

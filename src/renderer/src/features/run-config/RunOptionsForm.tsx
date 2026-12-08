@@ -8,9 +8,9 @@ function parseWorkers(text: string): number | null {
 }
 
 export function RunOptionsForm() {
-  const options = useWorkspace((s) => s.options)
+  const options = useWorkspace((s) => s.settings)
   const projects = useWorkspace((s) => s.listing?.projects)
-  const { setOptions } = workspaceStore.getState()
+  const { setSettings: setOptions } = workspaceStore.getState()
 
   const toggle = (project: string, on: boolean) =>
     setOptions({

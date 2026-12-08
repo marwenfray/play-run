@@ -1,12 +1,15 @@
 // IPC channel names and the renderer-facing API are defined here and nowhere else.
 import type { ErrorCode } from './errors'
 import type {
+  Browser,
+  Environment,
   OutputStream,
   RecentWorkspace,
-  RunOptions,
+  RunSettings,
   RunStatus,
   TestListing,
-  Workspace
+  Workspace,
+  WorkspaceSettings
 } from './types'
 
 export const CHANNELS = {
@@ -18,6 +21,11 @@ export const CHANNELS = {
   runStart: 'run:start',
   runCancel: 'run:cancel',
   runGetActive: 'run:getActive',
+  presetList: 'preset:list',
+  presetSave: 'preset:save',
+  presetDelete: 'preset:delete',
+  settingsUpdate: 'settings:update',
+  envListProfiles: 'env:listProfiles',
   runOutput: 'run:output',
   runStatus: 'run:status'
 } as const
@@ -31,16 +39,34 @@ export type RunStatusEvent = { runId: string; status: RunStatus; exitCode: numbe
 
 export type ActiveRun = { runId: string; status: RunStatus }
 
+export type ListTarget = Environment & { browser: Browser | null }
+export type SettingsPatch = { baseUrlVar?: string; current?: RunSettings }
+
 export interface PlayRunApi {
+  preset: {
+    list(workspaceId: string): Promise<IpcResult<WorkspaceSettings>>
+    save(
+      workspaceId: string,
+      name: string,
+      settings: RunSettings
+    ): Promise<IpcResult<WorkspaceSettings>>
+    delete(workspaceId: string, presetId: string): Promise<IpcResult<WorkspaceSettings>>
+  }
+  settings: {
+    update(workspaceId: string, patch: SettingsPatch): Promise<IpcResult<WorkspaceSettings>>
+  }
+  env: {
+    listProfiles(workspaceId: string): Promise<IpcResult<string[]>>
+  }
   workspace: {
     pick(): Promise<IpcResult<Workspace | null>>
     openRecent(id: string): Promise<IpcResult<Workspace>>
     listRecent(): Promise<IpcResult<RecentWorkspace[]>>
     trust(id: string): Promise<IpcResult<Workspace>>
-    listTests(id: string): Promise<IpcResult<TestListing>>
+    listTests(id: string, target: ListTarget): Promise<IpcResult<TestListing>>
   }
   run: {
-    start(workspaceId: string, options: RunOptions): Promise<IpcResult<{ runId: string }>>
+    start(workspaceId: string, settings: RunSettings): Promise<IpcResult<{ runId: string }>>
     cancel(runId: string): Promise<IpcResult<null>>
     getActive(): Promise<IpcResult<ActiveRun | null>>
     onOutput(callback: (event: RunOutputEvent) => void): () => void

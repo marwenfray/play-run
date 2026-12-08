@@ -14,11 +14,26 @@ const api: PlayRunApi = {
     openRecent: (id) => ipcRenderer.invoke(CHANNELS.workspaceOpenRecent, { id }),
     listRecent: () => ipcRenderer.invoke(CHANNELS.workspaceListRecent),
     trust: (id) => ipcRenderer.invoke(CHANNELS.workspaceTrust, { id }),
-    listTests: (id) => ipcRenderer.invoke(CHANNELS.workspaceListTests, { id })
+    listTests: (id, target) => ipcRenderer.invoke(CHANNELS.workspaceListTests, { id, target })
+  },
+  preset: {
+    list: (workspaceId) => ipcRenderer.invoke(CHANNELS.presetList, { workspaceId }),
+    save: (workspaceId, name, settings) =>
+      ipcRenderer.invoke(CHANNELS.presetSave, { workspaceId, name, settings }),
+    delete: (workspaceId, presetId) =>
+      ipcRenderer.invoke(CHANNELS.presetDelete, { workspaceId, presetId })
+  },
+  settings: {
+    update: (workspaceId, patch) =>
+      ipcRenderer.invoke(CHANNELS.settingsUpdate, { workspaceId, patch })
+  },
+  env: {
+    listProfiles: (workspaceId) =>
+      ipcRenderer.invoke(CHANNELS.envListProfiles, { workspaceId })
   },
   run: {
-    start: (workspaceId, options) =>
-      ipcRenderer.invoke(CHANNELS.runStart, { workspaceId, options }),
+    start: (workspaceId, settings) =>
+      ipcRenderer.invoke(CHANNELS.runStart, { workspaceId, settings }),
     cancel: (runId) => ipcRenderer.invoke(CHANNELS.runCancel, { runId }),
     getActive: () => ipcRenderer.invoke(CHANNELS.runGetActive),
     onOutput: (callback) => subscribe(CHANNELS.runOutput, callback),

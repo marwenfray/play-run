@@ -2,7 +2,14 @@ import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { wrapHandler } from '../../src/main/ipc/handle'
 import { PlayRunError } from '../../src/shared/errors'
-import { idSchema, runStartSchema } from '../../src/shared/schemas'
+import {
+  idSchema,
+  listTestsSchema,
+  presetSaveSchema,
+  runStartSchema,
+  settingsUpdateSchema
+} from '../../src/shared/schemas'
+import { DEFAULT_SETTINGS } from '../../src/shared/types'
 
 const event = {} as never
 const trusted = () => true
@@ -46,9 +53,9 @@ describe('wrapHandler', () => {
 })
 
 describe('request schemas', () => {
-  const options = { projects: [], workers: null, headed: false, grep: null, grepInvert: null, browser: null }
+  const options = DEFAULT_SETTINGS
   const valid = (patch: object) =>
-    runStartSchema.safeParse({ workspaceId: 'abc', options: { ...options, ...patch } }).success
+    runStartSchema.safeParse({ workspaceId: 'abc', settings: { ...options, ...patch } }).success
 
   it('limits run options', () => {
     expect(valid({})).toBe(true)
@@ -58,6 +65,20 @@ describe('request schemas', () => {
     expect(valid({ workers: 1.5 })).toBe(false)
     expect(valid({ projects: Array(51).fill('x') })).toBe(false)
     expect(valid({ grep: 'x'.repeat(501) })).toBe(false)
+  })
+
+  it('validates environment requests', () => {
+    const target = { envFile: null, baseUrl: null, browser: null }
+    expect(listTestsSchema.safeParse({ id: 'a', target }).success).toBe(true)
+    expect(
+      listTestsSchema.safeParse({ id: 'a', target: { ...target, baseUrl: 'file:///x' } }).success
+    ).toBe(false)
+    expect(
+      settingsUpdateSchema.safeParse({ workspaceId: 'a', patch: { baseUrlVar: 'PATH' } }).success
+    ).toBe(false)
+    expect(
+      presetSaveSchema.safeParse({ workspaceId: 'a', name: ' ', settings: DEFAULT_SETTINGS }).success
+    ).toBe(false)
   })
 
   it('requires an id', () => {

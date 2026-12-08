@@ -8,7 +8,7 @@ import {
   type RunOutputEvent,
   type RunStatusEvent
 } from '../../shared/ipc'
-import type { RunOptions, Workspace } from '../../shared/types'
+import type { RunSettings, Workspace } from '../../shared/types'
 
 export function createRunManager(deps: {
   startRun: typeof startRun
@@ -19,7 +19,11 @@ export function createRunManager(deps: {
   let active: { runId: string; session: Promise<RunSession> } | null = null
   let currentStatus: ActiveRun['status'] = 'queued'
 
-  async function start(workspace: Workspace, options: RunOptions): Promise<{ runId: string }> {
+  async function start(
+    workspace: Workspace,
+    settings: RunSettings,
+    baseUrlVar: string
+  ): Promise<{ runId: string }> {
     if (!workspace.trusted) {
       throw new PlayRunError('UNTRUSTED_WORKSPACE', 'Trust this folder before running its tests.')
     }
@@ -37,7 +41,9 @@ export function createRunManager(deps: {
         workspaceRoot: workspace.rootPath,
         configPath: workspace.configPath,
         runDir: join(deps.runsDir, runId),
-        options
+        options: settings,
+        environment: { envFile: settings.envFile, baseUrl: settings.baseUrl },
+        baseUrlVar
       },
       {
         onOutput: (stream, chunk) => deps.emit(CHANNELS.runOutput, { runId, stream, chunk }),
