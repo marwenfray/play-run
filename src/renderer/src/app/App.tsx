@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
+import { ReportPanel } from '../features/report/ReportPanel'
+import { ReportTabs } from '../features/report/ReportTabs'
 import { EnvironmentBar } from '../features/run-config/EnvironmentBar'
 import { RunOptionsForm } from '../features/run-config/RunOptionsForm'
 import { RunControls } from '../features/terminal/RunControls'
 import { TerminalView } from '../features/terminal/TerminalView'
 import { TrustPrompt } from '../features/workspace/TrustPrompt'
 import { WorkspacePanel } from '../features/workspace/WorkspacePanel'
-import { runStore, useRun, useWorkspace, workspaceStore } from '../stores'
+import { runStore, useReport, useRun, useWorkspace, workspaceStore } from '../stores'
 import { isActive } from '../stores/run-store'
 
 export function App() {
@@ -13,6 +15,7 @@ export function App() {
   const error = useWorkspace((s) => s.error)
   const listingErrors = useWorkspace((s) => s.listing?.errors)
   const busy = useRun(isActive)
+  const showingReport = useReport((s) => s.tab === 'report')
 
   useEffect(() => {
     void workspaceStore.getState().loadRecents()
@@ -45,7 +48,7 @@ export function App() {
             {listingErrors.join('\n\n')}
           </pre>
         )}
-        {workspace?.trusted && (
+        {workspace?.trusted && !showingReport && (
           <fieldset
             className="flex max-h-[55%] shrink-0 flex-col gap-3 overflow-auto px-4 pb-3"
             disabled={busy}
@@ -55,7 +58,12 @@ export function App() {
           </fieldset>
         )}
         <RunControls />
-        <TerminalView />
+        <ReportTabs />
+        {/* The terminal stays mounted, so no output is lost while the report is open. */}
+        <div className={showingReport ? 'hidden' : 'flex min-h-0 flex-1 flex-col'}>
+          <TerminalView />
+        </div>
+        {showingReport && <ReportPanel />}
       </main>
     </div>
   )
