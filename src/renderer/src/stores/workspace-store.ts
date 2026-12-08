@@ -103,17 +103,20 @@ export function createWorkspaceStore(api: PlayRunApi) {
       const workspace = result.data
       if (!workspace) return
       const at = ++generation
-      listingRequest++
-      set({ ...fresh, workspace })
 
+      // Load first and switch in one step: a form showing defaults would let edits be
+      // overwritten, or a run start without the saved environment.
       const [saved, envFiles] = await Promise.all([
         api.preset.list(workspace.id),
         api.env.listProfiles(workspace.id),
         get().loadRecents()
       ])
+      if (at !== generation) return
+      listingRequest++
+      set({ ...fresh, workspace })
+
       const settings = take<WorkspaceSettings>(saved, at)
       const files = take(envFiles, at)
-      if (at !== generation) return
       if (settings) {
         const match = settings.presets.find((p) => sameSettings(p.settings, settings.current))
         set({

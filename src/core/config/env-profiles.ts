@@ -34,6 +34,21 @@ export async function readEnvProfile(
   const path = join(rootPath, name)
   if ((await stat(path)).size > MAX_BYTES) throw unavailable('is larger than 1 MiB')
 
-  const text = (await readFile(path, 'utf8')).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
-  return parseEnv(text) as Record<string, string>
+  const text = decode(await readFile(path)).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
+  const values = parseEnv(text) as Record<string, string>
+  // Node's own error for a null byte quotes the value, which must not reach the screen.
+  if (Object.entries(values).some((pair) => pair.join('').includes('\0'))) {
+    throw unavailable('contains null bytes. Save it as UTF-8')
+  }
+  return values
+}
+
+/** UTF-8, or UTF-16 with a byte order mark (the Windows PowerShell 5.1 default). */
+function decode(content: Buffer): string {
+  if (content[0] === 0xff && content[1] === 0xfe) return content.toString('utf16le')
+  if (content[0] === 0xfe && content[1] === 0xff) {
+    // An odd trailing byte cannot be swapped, so it is dropped.
+    return content.subarray(0, content.length & ~1).swap16().toString('utf16le')
+  }
+  return content.toString('utf8')
 }

@@ -58,6 +58,26 @@ describe('workspace store', () => {
     expect(state().selectedPresetId).toBe('p1')
   })
 
+  it('never offers a workspace before its saved settings are in', async () => {
+    const { api } = fakeApi()
+    let release!: () => void
+    api.preset.list.mockImplementationOnce(
+      () =>
+        new Promise(
+          (done) => (release = () => done(ok(workspaceSettings({ current: staging.settings }))))
+        )
+    )
+    const store = createWorkspaceStore(api)
+    const opening = store.getState().pick()
+    await tick()
+    // The form and Run button follow `workspace`, so it must not appear with defaults.
+    expect(store.getState().workspace).toBeNull()
+    release()
+    await opening
+    expect(store.getState().workspace?.id).toBe('a')
+    expect(store.getState().settings).toEqual(staging.settings)
+  })
+
   it('replaces settings when switching workspace', async () => {
     const { api, state } = await opened({ current: staging.settings, presets: [staging] })
     api.preset.list.mockResolvedValueOnce(ok(workspaceSettings()))
