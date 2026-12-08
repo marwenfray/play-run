@@ -5,7 +5,7 @@ Design: `docs/superpowers/specs/2026-12-08-play-run-design.md`.
 
 ## Commands
 
-These exist once Milestone 1, Task 1 is done. Package manager: npm.
+Package manager: npm.
 
 | Command | Purpose |
 |---|---|
