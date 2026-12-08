@@ -2,6 +2,7 @@ import { reportStore, useReport } from '../../stores'
 import { quietButton } from '../run-config/styles'
 import { LlmSettingsForm } from './LlmSettingsForm'
 import { PreviewDialog } from './PreviewDialog'
+import { ReportFrame } from './ReportFrame'
 
 export function ReportPanel() {
   const view = useReport((s) => s.view)
@@ -60,13 +61,7 @@ export function ReportPanel() {
       )}
       {settingsOpen && <LlmSettingsForm />}
       {view ? (
-        // No permissions: the report cannot run scripts, navigate or reach the app.
-        <iframe
-          className="min-h-0 w-full flex-1 border-0 border-t border-rule"
-          sandbox=""
-          srcDoc={view.html}
-          title="Test report"
-        />
+        <ReportFrame html={view.html} />
       ) : (
         !error && <p className="px-4 text-muted">Loading the report…</p>
       )}

@@ -73,7 +73,7 @@ function renderTest(test: ReportTest, extra: Extra): string {
     .map((url) => `<img src="${esc(url)}" alt="Screenshot at failure">`)
     .join('')
 
-  return `<details${failed ? ' open' : ''}>
+  return `<details data-test="${esc(test.id)}"${failed ? ' open' : ''}>
 <summary><span class="${test.outcome}">${test.outcome}</span> ${esc(test.titlePath.join(' › '))}
 <span class="meta">${esc(test.project)} ${esc(test.file)}:${test.line}, ${seconds(test.durationMs)}${retries}</span></summary>
 ${failed ? renderAnalysis(extra.analyses[test.id]) : ''}${error}${steps}${images}

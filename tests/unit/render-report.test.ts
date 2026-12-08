@@ -81,6 +81,10 @@ describe('renderReport', () => {
     expect(html).toContain('Timeout 1000ms exceeded')
   })
 
+  it('marks each test, so the app can keep the reading position', () => {
+    expect(render(report([test({ id: 'a"b' })]))).toContain('data-test="a&quot;b"')
+  })
+
   it('is complete with no analyses at all', () => {
     const html = render(report([test()]))
     expect(html).toContain('1 failed')

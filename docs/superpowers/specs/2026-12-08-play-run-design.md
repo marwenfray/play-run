@@ -129,6 +129,8 @@ Approved on 2026-12-08 with the Milestone 3 plan:
 - Sending needs a preview first; if the payload changes, preview again. A saved key
   is removed when the provider or server changes.
 - The report has no scripts. Screenshots show in it locally.
+- Its frame allows `allow-same-origin` only (approved after Milestone 3), so the app
+  can keep the reading position across updates. It must never allow scripts.
 - Extra IPC: `llm:cancel`; `llm:analyze` also takes the preview digest.
 
 ## Environments and presets (Milestone 2)

@@ -11,7 +11,8 @@ const TEST_KEY = 'e2e-test-key-not-real'
 
 const LEAKING_TEST = `import { expect, test } from '@playwright/test'
 
-test('leaks', () => {
+test('leaks', async () => {
+  for (let i = 0; i < 60; i++) await test.step('step ' + i, async () => {})
   console.log(process.env.SECRET_VALUE)
   expect('got ' + process.env.SECRET_VALUE).toBe('nothing')
 })
@@ -111,8 +112,23 @@ test('explains failures only after a preview, and survives the model failing', a
     await shot('preview.png')
     expect(received).toHaveLength(0)
 
+    // The frame may read its own position, but nothing in it can run.
+    await expect(page.locator('iframe[title="Test report"]')).toHaveAttribute(
+      'sandbox',
+      'allow-same-origin'
+    )
+    const steps = report.locator('ol')
+    const topOfSteps = () => steps.evaluate((el) => el.getBoundingClientRect().top)
+    await steps.evaluate((el) => {
+      el.ownerDocument.defaultView!.scrollBy(0, el.getBoundingClientRect().top + 200)
+    })
+    const before = await topOfSteps()
+    expect(before).toBeLessThan(0)
+
     await dialog.getByRole('button', { name: 'Send', exact: true }).click()
-    await expect(report.getByText('FAKE-FIX', { exact: false })).toBeVisible()
+    await expect(report.getByText('FAKE-FIX', { exact: false })).toBeAttached()
+    // The explanation appeared above, and the reader stayed where they were.
+    await expect.poll(async () => Math.abs((await topOfSteps()) - before)).toBeLessThan(2)
     await expect(page.getByText('1 of 1 failures explained')).toBeVisible()
     // Model text is shown as text, never run.
     await expect(report.locator('body')).toContainText('<script>alert(1)</script>')
@@ -128,10 +144,13 @@ test('explains failures only after a preview, and survives the model failing', a
     status = 500
     await page.getByRole('tab', { name: 'Output' }).click()
     await runAndOpenReport()
+    // A test the reader closed stays closed when the report updates.
+    await report.locator('summary').click()
     await page.getByRole('button', { name: 'Explain failures' }).click()
     await dialog.getByRole('button', { name: 'Send', exact: true }).click()
     await expect(page.getByRole('alert').filter({ hasText: 'answered 500' })).toBeVisible()
-    await expect(report.getByText('No explanation:', { exact: false })).toBeVisible()
+    await expect(report.getByText('No explanation:', { exact: false })).toBeAttached()
+    await expect(report.locator('details')).not.toHaveAttribute('open')
     await expect(report.getByText('1 failed')).toBeVisible()
     await shot('model-failed.png')
 
