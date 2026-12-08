@@ -1,0 +1,31 @@
+import { dialog, type BrowserWindow } from 'electron'
+import { listTests, type WorkspaceRegistry } from '../../core'
+import { PlayRunError } from '../../shared/errors'
+import { CHANNELS } from '../../shared/ipc'
+import { idSchema, noInputSchema } from '../../shared/schemas'
+import type { Register } from './handle'
+
+export function registerWorkspaceHandlers(
+  register: Register,
+  registry: WorkspaceRegistry,
+  getWindow: () => BrowserWindow | null
+): void {
+  register(CHANNELS.workspacePick, noInputSchema, async () => {
+    const window = getWindow()
+    if (!window) return null
+    const picked = await dialog.showOpenDialog(window, { properties: ['openDirectory'] })
+    const [folder] = picked.filePaths
+    return picked.canceled || !folder ? null : registry.open(folder)
+  })
+  register(CHANNELS.workspaceOpenRecent, idSchema, ({ id }) => registry.openById(id))
+  register(CHANNELS.workspaceListRecent, noInputSchema, () => registry.listRecent())
+  register(CHANNELS.workspaceTrust, idSchema, ({ id }) => registry.trust(id))
+  register(CHANNELS.workspaceListTests, idSchema, async ({ id }) => {
+    const workspace = await registry.get(id)
+    // Listing loads the config and spec files, which is running project code.
+    if (!workspace.trusted) {
+      throw new PlayRunError('UNTRUSTED_WORKSPACE', 'Trust this folder before listing its tests.')
+    }
+    return listTests({ workspaceRoot: workspace.rootPath, configPath: workspace.configPath })
+  })
+}
