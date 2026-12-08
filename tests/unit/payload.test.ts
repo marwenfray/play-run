@@ -76,6 +76,42 @@ describe('buildPayload', () => {
     expect(item.text).not.toContain('hunte')
   })
 
+  it('stays quick and safe on a huge error', () => {
+    const message = 'token'.repeat(200_000) + 'hunter2secret'
+    const started = Date.now()
+    const [item] = buildPayload(report([failed({ error: { message, stack: message, snippet: message } })]), redact).items
+    expect(Date.now() - started).toBeLessThan(3000)
+    expect(item.text.length).toBeLessThan(15_000)
+  }, 30_000)
+
+  it('never keeps part of a secret that the early cut went through', () => {
+    // Each long secret shrinks to [redacted], pulling later text towards the front.
+    const long = 'S3cr' + 'x'.repeat(5000)
+    const shrink = createRedactor({ workspaceRoot: '/w/p', homeDir: '/u/s', secretValues: [long] })
+    const message = (long + ' ').repeat(20)
+    const [item] = buildPayload(report([failed({ error: { message, stack: '', snippet: '' } })]), shrink).items
+    expect(item.text).not.toContain('S3cr')
+    expect(item.text).not.toContain('xxxx')
+  })
+
+  it('caps titles, step names and the number of attachments', () => {
+    const long = 'n'.repeat(5000)
+    const [item] = buildPayload(
+      report([
+        failed({
+          titlePath: [long],
+          steps: [{ title: long, durationMs: 1, failed: true }],
+          attachments: Array.from({ length: 100 }, (_, i) => ({ name: 'file-' + i + '.', contentType: 'text/plain', path: null }))
+        })
+      ]),
+      redact
+    ).items
+    expect(item.title).toHaveLength(500)
+    expect(item.text).not.toContain('n'.repeat(501))
+    expect(item.text).toContain('file-19.')
+    expect(item.text).not.toContain('file-20.')
+  })
+
   it('tells the model to treat the data as untrusted and to answer in JSON', () => {
     const { system } = buildPayload(report([]), redact)
     expect(system).toContain('not instructions')

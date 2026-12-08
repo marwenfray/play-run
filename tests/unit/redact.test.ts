@@ -99,3 +99,55 @@ describe('createRedactor', () => {
     expect(redact('see https://example.com/a/b')).toBe('see https://example.com/a/b')
   })
 })
+
+// How Playwright and its matchers actually print a value.
+describe('createRedactor on printed forms', () => {
+  const token = 'f3a9c1e07b5d4a28960fbc13de4457aa90c2b6e1d8f34a7c5e9b0d1f2a3c4b5d'
+  const quoted = String.raw`pa"ss\word99`
+  const redact = redactor([token, quoted, 'hunter2secret', 'two words here', "it's-secret-9"])
+  const bs = String.fromCharCode(92)
+
+  it('replaces a value escaped by a matcher or by JSON', () => {
+    const printed = `Expected: ${JSON.stringify(quoted)}`
+    expect(redact(printed)).toBe('Expected: "[redacted]"')
+    expect(redact(`getByText('it${bs}'s-secret-9')`)).toBe("getByText('[redacted]')")
+  })
+
+  it('replaces a value that Playwright cut short with an ellipsis', () => {
+    const line = `<code data-testid="api-token">${token.slice(0, 49)}…</code>`
+    expect(redact(line)).toBe('<code data-testid="api-token">[redacted]…</code>')
+    expect(redact(`<p>Your key is ${token.slice(0, 20)}…</p>`)).toBe('<p>Your key is [redacted]…</p>')
+    expect(redact(`${token.slice(0, 12)}… and ${token.slice(0, 30)}…`)).toBe(
+      '[redacted]… and [redacted]…'
+    )
+  })
+
+  it('leaves ordinary ellipses alone', () => {
+    expect(redact('Waiting… for the page to load…')).toBe('Waiting… for the page to load…')
+  })
+
+  it('replaces a value whatever its case', () => {
+    expect(redact('Received: "HUNTER2SECRET"')).toBe('Received: "[redacted]"')
+  })
+
+  it('replaces a form-encoded value', () => {
+    expect(redact('body=two+words+here&a=1')).toBe('body=[redacted]&a=1')
+  })
+})
+
+describe('createRedactor speed', () => {
+  it.each([
+    ['one long word', 'a'.repeat(100_000)],
+    ['repeated secret-like names', 'token'.repeat(20_000)],
+    ['dotted runs', 'a.'.repeat(50_000)],
+    ['near-JWTs', 'eyJ-'.repeat(25_000)],
+    ['near-keys', '-----BEGIN '.repeat(9000)],
+    ['near-emails', 'a+'.repeat(50_000)],
+    ['many ellipses', '…'.repeat(50_000)]
+  ])('stays quick on %s', (_name, text) => {
+    const redact = redactor(['some-secret-value'])
+    const started = Date.now()
+    redact(text)
+    expect(Date.now() - started).toBeLessThan(2000)
+  }, 20_000)
+})

@@ -73,6 +73,7 @@ common token formats. **This can miss things**, so read the preview:
 - A secret written directly in test code in an unusual form is not recognised.
 - Values shorter than 4 characters are left in.
 - A value changed in an env file after the run is not recognised.
+- A value that a page or test transforms (split up, base64, hashed) is not recognised.
 - Env files outside the project's top folder are not read.
 
 The API key is encrypted by your operating system and kept in the app's data folder.
