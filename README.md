@@ -1,13 +1,36 @@
 # Play Run
 
-A desktop test runner for Playwright projects.
+A desktop test runner for [Playwright](https://playwright.dev) projects. Open a project,
+choose how to run it, watch the output live, and get a plain-language explanation of
+what failed.
+
+Built with Electron, TypeScript, React, Tailwind CSS and xterm.js.
+
+> **Status:** early version, built and tested on Windows. See [Status](#status) for what
+> has not been verified.
+
+## Features
+
+- **Works with your project as it is.** Finds your `playwright.config`, lists projects
+  and tests, and uses the Playwright version you installed.
+- **Run options:** projects or browser, workers, headed mode, and grep or `@tag` filters.
+- **Live output** with colors, and a Cancel button that stops the whole process tree.
+- **Environments and presets:** pick an `.env` file and base URL, and save the setup
+  under a name.
+- **Failure report** with errors, steps and screenshots.
+- **Optional explanations** from Anthropic, Ollama or any OpenAI-compatible server,
+  with a preview of everything before it is sent.
 
 ## Requirements
 
 - Node.js 22.12 or later, on your `PATH`
-- A Playwright project with `@playwright/test` 1.40 or later installed
+- A Playwright project with `@playwright/test` installed (tested with 1.65)
+- Browsers installed for your project, as for any Playwright run
 
-## Develop
+## Getting started
+
+There are no prebuilt downloads yet, so run it from source. Clone this repository, then
+in its folder:
 
 ```powershell
 npm install
@@ -17,71 +40,151 @@ npm install
 npm run dev
 ```
 
-See `CLAUDE.md` for the other commands and the architecture rules.
+## Using it
 
-## Use
+1. Select **Open folder** and choose a folder that contains a `playwright.config` file.
+2. **Trust the folder.** Listing and running tests executes its code, so only trust
+   projects you would run yourself.
+3. Choose projects (or a browser), workers, filters and headed mode.
+4. Select **Run tests**, and **Cancel** to stop.
+5. When the run ends, open the **Report** tab.
 
-1. **Open folder** and choose a folder that contains a `playwright.config` file.
-2. Trust the folder. Listing and running tests executes its code.
-3. Choose projects (or a browser), workers, filters and headed mode, then **Run tests**.
+Runs started in Play Run use the `list`, `json` and `html` reporters in place of the
+ones in your config. Results are kept in the app's data folder, not in your project.
 
-## Environments and presets
+### Environments and presets
 
-- **Env file:** any `.env` or `.env.*` file in the project's top folder. Its values
-  override your system variables.
+- **Env file:** any `.env` or `.env.*` file in the project's top folder (except
+  `.example`, `.sample` and `.template` files). Its values override your system
+  variables.
 - **Base URL:** passed to your config as `BASE_URL` (the name can be changed). Your
   config has to read it:
 
   ```ts
-  use: { baseURL: process.env.BASE_URL }
+  export default defineConfig({
+    use: { baseURL: process.env.BASE_URL }
+  })
   ```
 
 - **Presets:** save the whole run form under a name, per project. Your last settings
   are restored when you reopen a project.
 
-Runs started in Play Run use the `list`, `json` and `html` reporters in place of the
-ones in your config. Their results are kept in the app's data folder.
+### Reports
 
-## Reports and explanations
+The **Report** tab shows failures first, then flaky, passed and skipped tests.
+**Open Playwright report** opens Playwright's own report in your browser. Only the
+latest run can be opened in the app, and a cancelled run may have no report.
 
-After a run, the **Report** tab shows the failures with their errors, steps and
-screenshots. **Open Playwright report** opens Playwright's own report in your browser.
+## Failure explanations
 
-**Explain failures** adds a plain-language cause and suggested fix. It is off until you
-turn it on in **Explanation settings**:
+**Explain failures** adds a likely cause and a suggested fix to each failed test. It is
+**off by default**. Turn it on under **Explanation settings**:
 
-- **Anthropic:** paste an API key. The default model is `claude-opus-5-5`; if it
-  declines a request, Anthropic may answer with another model, which the report names.
-  The `ANTHROPIC_API_KEY` variable is not used.
-- **Ollama:** choose OpenAI-compatible, server URL `http://localhost:11434/v1`, and a
-  model you have pulled. No key is needed.
-- **OpenAI or another compatible server:** its `/v1` URL, a model and a key. Plain
-  `http` is accepted only for this computer.
+| Provider | What to enter |
+|---|---|
+| Anthropic | An API key. The default model is `claude-opus-5-5`. |
+| Ollama | Choose OpenAI-compatible, server URL `http://localhost:11434/v1`, and a model you have pulled. No key. |
+| OpenAI or compatible | The server's `/v1` URL, a model and a key. |
 
-Every send starts with a preview of the exact text and where it goes.
+- Plain `http` is accepted only for servers on your own computer.
+- `ANTHROPIC_*` and `OPENAI_*` environment variables are not used.
+- With the default Anthropic model, a declined request may be answered by another
+  model. The report names the model that answered.
+- Hosted providers charge for use. Explanations can be wrong: check them.
 
-| Sent, per failed test (at most 10) | Never sent |
+### What is sent
+
+Each time, you see the exact text and where it goes, and nothing is sent until you press
+**Send**.
+
+| Sent, per failed test (at most 10) | Not sent |
 |---|---|
 | Test name, project, file and line | Values from your `.env` files |
 | Error, stack and code snippet | Console output |
 | Step names and timings | Screenshots, traces and page snapshots |
 | Attachment names and types | Full folder paths |
 
-Secrets are removed by matching your env files, secret-looking system variables and
-common token formats. **This can miss things**, so read the preview:
+Secrets and paths are removed by matching, and **matching can miss things**. The code
+snippet is your test source, so read the preview. Known gaps:
 
-- A secret written directly in test code in an unusual form is not recognised.
-- Values shorter than 4 characters are left in.
-- A value changed in an env file after the run is not recognised.
-- A value that a page or test transforms (split up, base64, hashed) is not recognised.
-- Env files outside the project's top folder are not read.
+- Secrets written directly in test code in a form the patterns do not know.
+- System variables whose names do not look secret (for example `DB_PASS` or `PWD`).
+- Values shorter than 4 characters, or transformed by a page or test (split, base64,
+  hashed).
+- Values changed in an env file after the run, and env files outside the project's top
+  folder.
+- Some absolute paths, such as network shares, or Unix paths outside your home and
+  project folders.
 
-The API key is encrypted by your operating system and kept in the app's data folder.
-Only the latest run can be opened in the app.
+## Security
+
+- The user interface is sandboxed (`contextIsolation`, no Node access, strict CSP) and
+  talks to the main process through a small typed API that validates every request.
+- No project code runs before you trust the folder.
+- Playwright is started with an argument list, never through a shell.
+- The report cannot run scripts.
+- The API key is encrypted with your operating system's protection, never shown to the
+  user interface again, and removed if you change provider or server.
+
+Trusting a project gives its code the same access as running it in a terminal.
+
+## Troubleshooting
+
+| Problem | Try |
+|---|---|
+| "Node.js was not found on your PATH" | Install Node.js 22.12+ and make sure it is on your `PATH`, then restart the app. On macOS and Linux, version managers such as nvm may not be detected when the app is started from the desktop. |
+| Playwright not found | Run your project's `npm install`. |
+| Base URL has no effect | Your config must read the variable, as shown above. |
+| A new `.env` file is missing | Select **Refresh** above the test list. |
+| "Nothing was sent, because secrets could not be removed" | An env file is missing or unreadable. Restore it, or run the tests again. |
+
+## Development
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | App with hot reload |
+| `npm run build` | Production build into `out/` |
+| `npm run typecheck` | TypeScript checks |
+| `npm run lint` | ESLint, including import boundaries |
+| `npm test` | Unit and integration tests |
+| `npm run test:e2e` | Electron end-to-end tests (build first) |
+| `npm run package` | Installer into `release/` (not yet verified) |
+
+Tests use no real API keys and make no calls to a model provider.
+
+### Architecture
+
+```mermaid
+flowchart LR
+  renderer["renderer<br/>React UI"] -->|"typed IPC"| preload
+  preload --> main["main<br/>Electron"]
+  main --> core["core<br/>runner, reports, explanations"]
+  core --> pw["Playwright<br/>in your project"]
+  core -.-> llm["Model provider<br/>(optional)"]
+```
+
+| Folder | Contents |
+|---|---|
+| `src/core` | The engine. No Electron or UI imports, so a CLI or MCP server can reuse it. |
+| `src/shared` | Types, schemas and IPC channel names |
+| `src/main` | Window, IPC handlers, key encryption |
+| `src/preload` | The `window.playRun` API |
+| `src/renderer` | React user interface |
+
+Rules for contributors are in [CLAUDE.md](CLAUDE.md), and the design is in
+[docs/superpowers/specs](docs/superpowers/specs/2026-12-08-play-run-design.md).
 
 ## Status
 
-Milestones 1 (workspace loader and terminal runner), 2 (environments and presets) and
-3 (reports and explanations) are built and tested on Windows. Explanations have been
-tested against a stand-in server only, not a real model. macOS, Linux and installer
-packaging are not verified yet.
+Workspace loading, running and cancelling, environments and presets, reports and
+explanations are built and tested on Windows.
+
+Not yet verified:
+
+- Explanations against a real model (tests use a stand-in server)
+- macOS and Linux
+- Installer packaging
+
+## License
+
+No license has been chosen yet, so all rights are reserved by default.
