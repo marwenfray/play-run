@@ -33,6 +33,20 @@ export type Environment = { envFile: string | null; baseUrl: string | null }
 
 export type RunSettings = RunOptions & Environment
 
+export const DEFAULT_SETTINGS: RunSettings = {
+  projects: [],
+  workers: null,
+  headed: false,
+  grep: null,
+  grepInvert: null,
+  browser: null,
+  envFile: null,
+  baseUrl: null
+}
+
+export type Preset = { id: string; name: string; settings: RunSettings }
+export type WorkspaceSettings = { baseUrlVar: string; current: RunSettings; presets: Preset[] }
+
 export type BaseUrlStatus = 'applied' | 'partial' | 'ignored' | 'unknown'
 
 export type RunStatus = 'queued' | 'running' | 'passed' | 'failed' | 'cancelled' | 'error'

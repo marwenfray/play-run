@@ -15,5 +15,26 @@ export const runOptionsSchema = z.object({
   browser: z.enum(BROWSERS).nullable()
 })
 
+export const envFileSchema = z
+  .string()
+  .max(200)
+  .regex(/^[^/\\]+$/)
+export const baseUrlSchema = z.url({ protocol: /^https?$/ }).max(2000)
+
+// Names that would change how the test process itself starts or reports.
+const RESERVED_VAR = /^(PATH$|NODE_OPTIONS$|PLAYWRIGHT_|PW_)/i
+export const baseUrlVarSchema = z
+  .string()
+  .regex(/^[A-Za-z_][A-Za-z0-9_]{0,63}$/)
+  .refine((name) => !RESERVED_VAR.test(name))
+
+export const presetNameSchema = z.string().trim().min(1).max(60)
+
+export const environmentSchema = z.object({
+  envFile: envFileSchema.nullable(),
+  baseUrl: baseUrlSchema.nullable()
+})
+export const runSettingsSchema = runOptionsSchema.extend(environmentSchema.shape)
+
 export const runStartSchema = z.object({ workspaceId: id, options: runOptionsSchema })
 export const runCancelSchema = z.object({ runId: id })
