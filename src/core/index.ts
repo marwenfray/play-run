@@ -7,3 +7,8 @@ export { startRun, type RunHandlers, type RunInput, type RunResult, type RunSess
 export { readRun } from './report/read-run'
 export { renderReport } from './report/render-report'
 export { loadScreenshots } from './report/load-screenshots'
+export { createLlmConfigStore, destinationOf, type LlmConfigStore, type SecretCodec } from './llm/config-store'
+export { analyzeRun, readAnalyses } from './llm/analyze'
+export { buildPayload, digestPayload } from './llm/payload'
+export { collectSecretValues, createRedactor } from './llm/redact'
+export { createProvider, type Provider } from './llm/provider'

@@ -61,6 +61,8 @@ export type LlmSettings = {
   model: string
   baseUrl: string | null
 }
+/** What the renderer may know: never the key itself. */
+export type LlmConfigView = LlmSettings & { hasKey: boolean; canStoreKey: boolean }
 
 export type TestCase = { title: string; line: number; tags: string[] }
 export type SuiteNode = { title: string; file: string; tests: TestCase[]; suites: SuiteNode[] }

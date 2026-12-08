@@ -56,3 +56,25 @@ export const settingsUpdateSchema = z.object({
   })
 })
 export const runCancelSchema = z.object({ runId: id })
+
+// Plain http would expose the data on the network, so it is for this computer only.
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]'])
+function isLlmServerUrl(value: string): boolean {
+  let url: URL
+  try {
+    url = new URL(value)
+  } catch {
+    return false
+  }
+  if (url.username || url.password || url.search || url.hash) return false
+  return url.protocol === 'https:' || (url.protocol === 'http:' && LOOPBACK.has(url.hostname))
+}
+
+export const llmSettingsSchema = z
+  .object({
+    enabled: z.boolean(),
+    provider: z.enum(['anthropic', 'openai']),
+    model: z.string().trim().min(1).max(100),
+    baseUrl: z.string().max(2000).refine(isLlmServerUrl).nullable()
+  })
+  .refine((s) => (s.provider === 'openai') === (s.baseUrl !== null))
