@@ -35,3 +35,11 @@ export type Explanation = {
 export type StoredAnalysis =
   | { ok: true; explanation: Explanation; model: string }
   | { ok: false; error: string }
+
+/** What would be sent to the model: one message per failed test. */
+export type Payload = {
+  system: string
+  items: { testId: string; title: string; text: string }[]
+  /** Failures over the limit, which are not sent. */
+  omitted: number
+}
