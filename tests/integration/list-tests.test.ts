@@ -28,6 +28,7 @@ describe('listTests', () => {
     const listing = await list(fixture)
     expect(listing.projects).toEqual(['alpha', 'beta'])
     expect(listing.suites.map((s) => s.file).sort()).toEqual([
+      'env.spec.ts',
       'fail.spec.ts',
       'pass.spec.ts',
       'slow.spec.ts'

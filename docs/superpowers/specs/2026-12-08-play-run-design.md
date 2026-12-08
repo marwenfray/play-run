@@ -116,7 +116,7 @@ by path.
 
 ## Environments and presets (Milestone 2)
 
-Proposed on 2026-12-08, awaiting review with the Milestone 2 plan.
+Approved on 2026-12-08 with the Milestone 2 plan.
 
 - A **preset** is the whole run form under a name: env file, base URL, projects or
   browser, workers, headed, grep and grep-invert. Presets belong to one workspace.

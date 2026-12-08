@@ -1,15 +1,18 @@
 import { useEffect } from 'react'
+import { EnvironmentBar } from '../features/run-config/EnvironmentBar'
 import { RunOptionsForm } from '../features/run-config/RunOptionsForm'
 import { RunControls } from '../features/terminal/RunControls'
 import { TerminalView } from '../features/terminal/TerminalView'
 import { TrustPrompt } from '../features/workspace/TrustPrompt'
 import { WorkspacePanel } from '../features/workspace/WorkspacePanel'
-import { runStore, useWorkspace, workspaceStore } from '../stores'
+import { runStore, useRun, useWorkspace, workspaceStore } from '../stores'
+import { isActive } from '../stores/run-store'
 
 export function App() {
   const workspace = useWorkspace((s) => s.workspace)
   const error = useWorkspace((s) => s.error)
   const listingErrors = useWorkspace((s) => s.listing?.errors)
+  const busy = useRun(isActive)
 
   useEffect(() => {
     void workspaceStore.getState().loadRecents()
@@ -43,9 +46,13 @@ export function App() {
           </pre>
         )}
         {workspace?.trusted && (
-          <div className="px-4 pb-3">
+          <fieldset
+            className="flex max-h-[55%] shrink-0 flex-col gap-3 overflow-auto px-4 pb-3"
+            disabled={busy}
+          >
+            <EnvironmentBar />
             <RunOptionsForm />
-          </div>
+          </fieldset>
         )}
         <RunControls />
         <TerminalView />

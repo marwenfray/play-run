@@ -46,7 +46,18 @@ export function WorkspacePanel() {
       )}
 
       <section className="min-h-0 flex-1 overflow-auto border-t border-rule p-3">
-        <h2 className="mb-1 font-semibold">Tests</h2>
+        <div className="mb-1 flex items-center justify-between">
+          <h2 className="font-semibold">Tests</h2>
+          {workspace?.trusted && (
+            <button
+              className="rounded px-2 py-0.5 text-muted hover:text-ink"
+              disabled={busy || loading}
+              onClick={() => void workspaceStore.getState().refresh()}
+            >
+              Refresh
+            </button>
+          )}
+        </div>
         {!workspace && <p className="text-muted">Open a Playwright project to see its tests.</p>}
         {workspace && !workspace.trusted && (
           <p className="text-muted">Trust the folder to list its tests.</p>

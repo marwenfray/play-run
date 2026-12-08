@@ -10,3 +10,4 @@ playwright-report/
 .env.*
 !.env.example
 .claude/settings.local.json
+!tests/fixtures/sample-pw-project/.env.staging
