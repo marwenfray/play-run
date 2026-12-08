@@ -114,6 +114,20 @@ by path.
 - LLM output is escaped; the report renders in a sandboxed frame.
 - API keys are encrypted with Electron `safeStorage`.
 
+Approved on 2026-12-08 with the Milestone 3 plan:
+
+- Anthropic goes through `@anthropic-ai/sdk`, default model `claude-opus-5-5` with
+  server-side refusal fallbacks. OpenAI-compatible uses `fetch`; plain `http` only
+  to this computer.
+- Not sent: stdout/stderr, screenshot or trace contents, page snapshots
+  (`error-context`), absolute paths. At most 10 failures per run.
+- Redaction removes values from every env file in the project, secret-looking system
+  variables and common token patterns. It is best effort; the preview is the check.
+- Sending needs a preview first; if the payload changes, preview again. A saved key
+  is removed when the provider or server changes.
+- The report has no scripts. Screenshots show in it locally.
+- Extra IPC: `llm:cancel`; `llm:analyze` also takes the preview digest.
+
 ## Environments and presets (Milestone 2)
 
 Approved on 2026-12-08 with the Milestone 2 plan.
