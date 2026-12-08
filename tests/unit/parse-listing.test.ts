@@ -7,6 +7,7 @@ describe('parseListing', () => {
     expect(parseListing(sample)).toEqual({
       projects: ['alpha', 'beta'],
       errors: [],
+      baseUrlStatus: null,
       suites: [
         {
           title: 'pass.spec.ts',

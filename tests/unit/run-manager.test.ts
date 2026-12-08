@@ -3,7 +3,7 @@ import type { RunHandlers, RunResult } from '../../src/core'
 import { createRunManager } from '../../src/main/services/run-manager'
 import type { RunOptions, Workspace } from '../../src/shared/types'
 
-const options: RunOptions = { projects: [], workers: null, headed: false, grep: null }
+const options: RunOptions = { projects: [], workers: null, headed: false, grep: null, grepInvert: null, browser: null }
 const workspace: Workspace = {
   id: 'w', name: 'w', rootPath: '/w', configPath: '/w/playwright.config.ts',
   configCandidates: [], trusted: true, playwrightVersion: '1.65.0'

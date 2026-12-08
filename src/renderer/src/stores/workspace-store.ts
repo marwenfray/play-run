@@ -2,7 +2,14 @@ import { createStore } from 'zustand/vanilla'
 import type { IpcResult, PlayRunApi } from '../../../shared/ipc'
 import type { RecentWorkspace, RunOptions, TestListing, Workspace } from '../../../shared/types'
 
-const defaultOptions: RunOptions = { projects: [], workers: null, headed: false, grep: null }
+const defaultOptions: RunOptions = {
+  projects: [],
+  workers: null,
+  headed: false,
+  grep: null,
+  grepInvert: null,
+  browser: null
+}
 
 export type WorkspaceState = {
   workspace: Workspace | null

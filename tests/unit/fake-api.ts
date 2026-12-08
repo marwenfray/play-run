@@ -7,7 +7,7 @@ export const workspace = (patch: Partial<Workspace> = {}): Workspace => ({
   configCandidates: ['/a/playwright.config.ts'], trusted: true, playwrightVersion: '1.65.0', ...patch
 })
 
-export const listing = (projects: string[]): TestListing => ({ projects, suites: [], errors: [] })
+export const listing = (projects: string[]): TestListing => ({ projects, suites: [], errors: [], baseUrlStatus: null })
 
 export const ok = <T>(data: T) => ({ ok: true as const, data })
 export const fail = (message: string) => ({

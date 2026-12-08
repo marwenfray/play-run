@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import type { RunOptions } from '../../shared/types'
+import { setEnv } from './build-environment'
 
 export function buildTestCommand(input: {
   cliPath: string
@@ -23,10 +24,12 @@ export function buildTestCommand(input: {
   if (options.workers !== null) args.push(`--workers=${options.workers}`)
   if (options.headed) args.push('--headed')
   if (options.grep) args.push(`--grep=${options.grep}`)
+  if (options.grepInvert) args.push(`--grep-invert=${options.grepInvert}`)
+  if (options.browser && options.projects.length === 0) args.push(`--browser=${options.browser}`)
 
   const results = join(runDir, 'results.json')
-  const env: NodeJS.ProcessEnv = {
-    ...baseEnv,
+  const env: NodeJS.ProcessEnv = { ...baseEnv }
+  const reporterEnv = {
     FORCE_COLOR: '1',
     PLAYWRIGHT_FORCE_TTY: String(columns),
     // Older Playwright reads _NAME, newer reads _FILE.
@@ -39,8 +42,9 @@ export function buildTestCommand(input: {
     PLAYWRIGHT_HTML_REPORT: join(runDir, 'html'),
     PW_TEST_HTML_REPORT_OPEN: 'never'
   }
-  delete env.NO_COLOR
-  delete env.ELECTRON_RUN_AS_NODE
+  for (const [name, value] of Object.entries(reporterEnv)) setEnv(env, name, value)
+  setEnv(env, 'NO_COLOR', undefined)
+  setEnv(env, 'ELECTRON_RUN_AS_NODE', undefined)
 
   return { args, env }
 }

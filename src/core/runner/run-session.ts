@@ -1,10 +1,11 @@
 import { spawn } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { OutputStream, RunOptions, RunStatus } from '../../shared/types'
+import type { Environment, OutputStream, RunOptions, RunStatus } from '../../shared/types'
 import { resolvePlaywright } from '../workspace/resolve-playwright'
 import { buildTestCommand } from './build-args'
+import { buildEnvironment } from './build-environment'
 import { killTree } from './kill-tree'
 import { resolveNode } from './resolve-node'
 
@@ -13,7 +14,10 @@ export type RunInput = {
   configPath: string
   runDir: string
   options: RunOptions
+  /** The system environment; defaults to this process's. */
   env?: NodeJS.ProcessEnv
+  environment?: Environment
+  baseUrlVar?: string
   columns?: number
 }
 
@@ -31,9 +35,16 @@ const DRAIN_MS = 5000
 
 export async function startRun(input: RunInput, handlers: RunHandlers): Promise<RunSession> {
   handlers.onStatus('queued')
-  const baseEnv = input.env ?? process.env
+  const systemEnv = input.env ?? process.env
   const { cliPath } = await resolvePlaywright(input.workspaceRoot)
-  const node = await resolveNode(baseEnv)
+  // Never from the env file: a project must not choose which node runs.
+  const node = await resolveNode(systemEnv)
+  const baseEnv = await buildEnvironment({
+    rootPath: input.workspaceRoot,
+    environment: input.environment ?? { envFile: null, baseUrl: null },
+    baseUrlVar: input.baseUrlVar ?? 'BASE_URL',
+    systemEnv
+  })
   await mkdir(input.runDir, { recursive: true })
   const { args, env } = buildTestCommand({ ...input, cliPath, baseEnv })
 
@@ -73,7 +84,7 @@ export async function startRun(input: RunInput, handlers: RunHandlers): Promise<
     child.once('close', (exitCode) => {
       if (cancelled) finish('cancelled', exitCode)
       else if (exitCode === 0) finish('passed', exitCode)
-      else if (exitCode === 1 && existsSync(join(input.runDir, 'results.json')))
+      else if (exitCode === 1 && ranTests(join(input.runDir, 'results.json')))
         finish('failed', exitCode)
       else finish('error', exitCode)
     })
@@ -88,5 +99,15 @@ export async function startRun(input: RunInput, handlers: RunHandlers): Promise<
       cancelled = true
       await killTree(child)
     }
+  }
+}
+
+/** False without a readable report, or when no test got as far as having a result. */
+function ranTests(resultsFile: string): boolean {
+  try {
+    const { stats } = JSON.parse(readFileSync(resultsFile, 'utf8'))
+    return stats.expected + stats.unexpected + stats.flaky + stats.skipped > 0
+  } catch {
+    return false
   }
 }

@@ -34,7 +34,7 @@ describe('workspace store', () => {
     await store.getState().openRecent('b')
     expect(store.getState().listing).toBeNull()
     expect(store.getState().options).toEqual({
-      projects: [], workers: null, headed: false, grep: null
+      projects: [], workers: null, headed: false, grep: null, grepInvert: null, browser: null
     })
   })
 

@@ -36,7 +36,8 @@ export function parseListing(json: unknown): TestListing {
   return {
     projects: (config?.projects ?? []).map((project) => project.name).filter(Boolean),
     suites: suites.map(toSuite),
-    errors: errors.map((error) => error.message ?? 'Unknown Playwright error')
+    errors: errors.map((error) => error.message ?? 'Unknown Playwright error'),
+    baseUrlStatus: null
   }
 }
 

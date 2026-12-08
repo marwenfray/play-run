@@ -46,7 +46,7 @@ describe('wrapHandler', () => {
 })
 
 describe('request schemas', () => {
-  const options = { projects: [], workers: null, headed: false, grep: null }
+  const options = { projects: [], workers: null, headed: false, grep: null, grepInvert: null, browser: null }
   const valid = (patch: object) =>
     runStartSchema.safeParse({ workspaceId: 'abc', options: { ...options, ...patch } }).success
 

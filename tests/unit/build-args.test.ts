@@ -3,14 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { buildTestCommand } from '../../src/core/runner/build-args'
 import type { RunOptions } from '../../src/shared/types'
 
-const none: RunOptions = { projects: [], workers: null, headed: false, grep: null }
+const none: RunOptions = { projects: [], workers: null, headed: false, grep: null, grepInvert: null, browser: null }
 const base = { cliPath: 'cli.js', configPath: 'c.ts', runDir: 'r', baseEnv: {} }
 
 describe('buildTestCommand', () => {
   it('builds the full argument list', () => {
     const { args, env } = buildTestCommand({
       ...base,
-      options: { projects: ['chromium', 'web kit'], workers: 2, headed: true, grep: '@smoke' },
+      options: { ...none, projects: ['chromium', 'web kit'], workers: 2, headed: true, grep: '@smoke' },
       columns: 120
     })
     expect(args).toEqual([
@@ -34,6 +34,20 @@ describe('buildTestCommand', () => {
       PLAYWRIGHT_HTML_REPORT: join('r', 'html'),
       PW_TEST_HTML_REPORT_OPEN: 'never'
     })
+  })
+
+  it('adds grep-invert and browser', () => {
+    const { args } = buildTestCommand({
+      ...base, options: { ...none, grepInvert: '@slow', browser: 'firefox' }
+    })
+    expect(args).toEqual(expect.arrayContaining(['--grep-invert=@slow', '--browser=firefox']))
+  })
+
+  it('omits the browser when projects are selected', () => {
+    const { args } = buildTestCommand({
+      ...base, options: { ...none, projects: ['a'], browser: 'webkit' }
+    })
+    expect(args.some((arg) => arg.startsWith('--browser'))).toBe(false)
   })
 
   it('omits unset options', () => {

@@ -25,7 +25,9 @@ async function run(grep: string, options: { root?: string; env?: NodeJS.ProcessE
       workspaceRoot: root,
       configPath: join(root, 'playwright.config.ts'),
       runDir: join(tmp, 'run'),
-      options: { projects: ['alpha'], workers: 1, headed: false, grep },
+      options: {
+        projects: ['alpha'], workers: 1, headed: false, grep, grepInvert: null, browser: null
+      },
       env: options.env
     },
     {
