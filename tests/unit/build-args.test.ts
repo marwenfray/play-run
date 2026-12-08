@@ -28,6 +28,14 @@ describe('buildTestCommand', () => {
     })
   })
 
+  it('also sets the HTML reporter names that older Playwright reads', () => {
+    const { env } = buildTestCommand({ ...base, options: none })
+    expect(env).toMatchObject({
+      PLAYWRIGHT_HTML_REPORT: join('r', 'html'),
+      PW_TEST_HTML_REPORT_OPEN: 'never'
+    })
+  })
+
   it('omits unset options', () => {
     const { args, env } = buildTestCommand({ ...base, options: none })
     expect(args).toHaveLength(5)

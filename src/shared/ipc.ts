@@ -17,6 +17,7 @@ export const CHANNELS = {
   workspaceListTests: 'workspace:listTests',
   runStart: 'run:start',
   runCancel: 'run:cancel',
+  runGetActive: 'run:getActive',
   runOutput: 'run:output',
   runStatus: 'run:status'
 } as const
@@ -27,6 +28,8 @@ export type IpcResult<T> =
 
 export type RunOutputEvent = { runId: string; stream: OutputStream; chunk: string }
 export type RunStatusEvent = { runId: string; status: RunStatus; exitCode: number | null }
+
+export type ActiveRun = { runId: string; status: RunStatus }
 
 export interface PlayRunApi {
   workspace: {
@@ -39,6 +42,7 @@ export interface PlayRunApi {
   run: {
     start(workspaceId: string, options: RunOptions): Promise<IpcResult<{ runId: string }>>
     cancel(runId: string): Promise<IpcResult<null>>
+    getActive(): Promise<IpcResult<ActiveRun | null>>
     onOutput(callback: (event: RunOutputEvent) => void): () => void
     onStatus(callback: (event: RunStatusEvent) => void): () => void
   }

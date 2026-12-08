@@ -42,9 +42,14 @@ test('opens a project, trusts it and runs its tests', async () => {
     await page.getByRole('button', { name: 'Run tests' }).click()
     await expect(status).toHaveText('running')
     await expect(terminal).toContainText('Running 2 tests')
+    // A reload must not lose control of the run.
+    await page.reload()
+    await expect(status).toHaveText('running')
     await page.getByRole('button', { name: 'Cancel' }).click()
     await expect(status).toHaveText('cancelled', { timeout: 20_000 })
 
+    // The reload cleared the open folder, so open it again.
+    await page.getByRole('button', { name: 'sample-pw-project' }).click()
     await filter.fill('fails')
     await page.getByRole('button', { name: 'Run tests' }).click()
     await expect(status).toHaveText('failed', { timeout: 60_000 })

@@ -49,6 +49,27 @@ describe('run store', () => {
     expect(store.getState()).toMatchObject({ status: 'error', error: 'Node.js was not found.' })
   })
 
+  it('picks up a run that was already going', async () => {
+    const { api, emit } = fakeApi()
+    api.run.getActive.mockResolvedValueOnce(ok({ runId: 'r9', status: 'running' }))
+    const store = createRunStore(api)
+    await store.getState().restore()
+    expect(canCancel(store.getState())).toBe(true)
+    emit('r9', 'passed')
+    expect(store.getState().status).toBe('passed')
+  })
+
+  it('does not overwrite a newer event with a late restore', async () => {
+    const { api, emit } = fakeApi()
+    api.run.getActive.mockImplementationOnce(async () => {
+      emit('r9', 'passed')
+      return ok({ runId: 'r9', status: 'running' })
+    })
+    const store = createRunStore(api)
+    await store.getState().restore()
+    expect(store.getState().status).toBe('passed')
+  })
+
   it('ignores a second start while one is in progress', async () => {
     const { api } = fakeApi()
     const store = createRunStore(api)

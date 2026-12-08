@@ -74,6 +74,10 @@ src/renderer/  React UI                                 -> shared
   current `test` CLI docs. Verify in Milestone 2.)
 - Headed mode can be forced; `headless: false` in a config cannot be overridden.
 - Listing tests executes project code, so a folder must be trusted first.
+- On Windows, cancel force-kills at once, so a cancelled run has no report.
+- A window reload keeps control of the run but not its earlier output.
+- macOS/Linux: Node installed by a version manager may not be found when the app is
+  launched from the desktop. To be fixed and tested on those platforms.
 - The base URL variable only has an effect if the config reads it; the app warns.
 
 ## IPC contract
@@ -89,6 +93,7 @@ src/renderer/  React UI                                 -> shared
 | `workspace:listTests` | `{ id }` -> `TestListing` | 1 |
 | `run:start` | `{ workspaceId, options }` -> `{ runId }` | 1 |
 | `run:cancel` | `{ runId }` -> `void` | 1 |
+| `run:getActive` | none -> `{ runId, status } \| null` | 1 |
 | `preset:list` / `save` / `delete` | preset data | 2 |
 | `env:listProfiles` | `{ workspaceId }` -> file names only | 2 |
 | `report:get` / `report:openNative` | `{ runId }` | 3 |

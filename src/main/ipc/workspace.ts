@@ -1,13 +1,15 @@
 import { dialog, type BrowserWindow } from 'electron'
-import { listTests, type WorkspaceRegistry } from '../../core'
+import type { WorkspaceRegistry } from '../../core'
 import { PlayRunError } from '../../shared/errors'
 import { CHANNELS } from '../../shared/ipc'
 import { idSchema, noInputSchema } from '../../shared/schemas'
+import type { ListingManager } from '../services/listing-manager'
 import type { Register } from './handle'
 
 export function registerWorkspaceHandlers(
   register: Register,
   registry: WorkspaceRegistry,
+  listings: ListingManager,
   getWindow: () => BrowserWindow | null
 ): void {
   register(CHANNELS.workspacePick, noInputSchema, async () => {
@@ -26,6 +28,6 @@ export function registerWorkspaceHandlers(
     if (!workspace.trusted) {
       throw new PlayRunError('UNTRUSTED_WORKSPACE', 'Trust this folder before listing its tests.')
     }
-    return listTests({ workspaceRoot: workspace.rootPath, configPath: workspace.configPath })
+    return listings.list({ workspaceRoot: workspace.rootPath, configPath: workspace.configPath })
   })
 }

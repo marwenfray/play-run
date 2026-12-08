@@ -33,7 +33,11 @@ export function buildTestCommand(input: {
     PLAYWRIGHT_JSON_OUTPUT_NAME: results,
     PLAYWRIGHT_JSON_OUTPUT_FILE: results,
     PLAYWRIGHT_HTML_OUTPUT_DIR: join(runDir, 'html'),
-    PLAYWRIGHT_HTML_OPEN: 'never'
+    PLAYWRIGHT_HTML_OPEN: 'never',
+    // Older names, still needed so old releases neither write into the project nor
+    // serve the report and wait.
+    PLAYWRIGHT_HTML_REPORT: join(runDir, 'html'),
+    PW_TEST_HTML_REPORT_OPEN: 'never'
   }
   delete env.NO_COLOR
   delete env.ELECTRON_RUN_AS_NODE

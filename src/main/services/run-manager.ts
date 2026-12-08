@@ -2,7 +2,12 @@ import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import type { RunSession, startRun } from '../../core'
 import { PlayRunError } from '../../shared/errors'
-import { CHANNELS, type RunOutputEvent, type RunStatusEvent } from '../../shared/ipc'
+import {
+  CHANNELS,
+  type ActiveRun,
+  type RunOutputEvent,
+  type RunStatusEvent
+} from '../../shared/ipc'
 import type { RunOptions, Workspace } from '../../shared/types'
 
 export function createRunManager(deps: {
@@ -12,6 +17,7 @@ export function createRunManager(deps: {
 }) {
   // Set synchronously, so two quick starts cannot both get through.
   let active: { runId: string; session: Promise<RunSession> } | null = null
+  let currentStatus: ActiveRun['status'] = 'queued'
 
   async function start(workspace: Workspace, options: RunOptions): Promise<{ runId: string }> {
     if (!workspace.trusted) {
@@ -20,8 +26,11 @@ export function createRunManager(deps: {
     if (active) throw new PlayRunError('RUN_IN_PROGRESS', 'A test run is already in progress.')
 
     const runId = randomUUID()
-    const status = (value: RunStatusEvent['status'], exitCode: number | null) =>
+    const status = (value: RunStatusEvent['status'], exitCode: number | null) => {
+      currentStatus = value
       deps.emit(CHANNELS.runStatus, { runId, status: value, exitCode })
+    }
+    currentStatus = 'queued'
 
     const session = deps.startRun(
       {
@@ -62,6 +71,8 @@ export function createRunManager(deps: {
 
   return {
     start,
+    getActive: (): ActiveRun | null =>
+      active ? { runId: active.runId, status: currentStatus } : null,
     async cancel(runId: string): Promise<void> {
       if (active?.runId === runId) await stop(active)
     },

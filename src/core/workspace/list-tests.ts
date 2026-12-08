@@ -16,8 +16,9 @@ export async function listTests(input: {
   configPath: string
   env?: NodeJS.ProcessEnv
   timeoutMs?: number
+  signal?: AbortSignal
 }): Promise<TestListing> {
-  const { workspaceRoot, configPath, timeoutMs = 60_000 } = input
+  const { workspaceRoot, configPath, timeoutMs = 60_000, signal } = input
   const baseEnv = input.env ?? process.env
   const { cliPath } = await resolvePlaywright(workspaceRoot)
   const node = await resolveNode(baseEnv)
@@ -32,6 +33,8 @@ export async function listTests(input: {
       PLAYWRIGHT_JSON_OUTPUT_FILE: resultsFile
     }
     delete env.ELECTRON_RUN_AS_NODE
+    const stopped = () => new PlayRunError('LIST_FAILED', 'Listing tests was stopped.')
+    if (signal?.aborted) throw stopped()
 
     const child = spawn(
       node,
@@ -55,10 +58,18 @@ export async function listTests(input: {
       void killTree(child, 1000)
     }, timeoutMs)
 
+    const onAbort = () => void killTree(child, 1000)
+    signal?.addEventListener('abort', onAbort)
+
     await new Promise<void>((resolve, reject) => {
       child.once('error', reject)
       child.once('close', () => resolve())
-    }).finally(() => clearTimeout(timer))
+    }).finally(() => {
+      clearTimeout(timer)
+      signal?.removeEventListener('abort', onAbort)
+    })
+
+    if (signal?.aborted) throw stopped()
 
     if (timedOut) {
       throw new PlayRunError('LIST_FAILED', `Listing tests timed out after ${timeoutMs / 1000} s.`)

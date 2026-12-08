@@ -1,4 +1,4 @@
-import { cp, mkdtemp, rm, symlink, unlink, writeFile } from 'node:fs/promises'
+import { cp, mkdtemp, readFile, rm, symlink, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -56,6 +56,41 @@ describe('listTests', () => {
       }
     )
   })
+
+  it('stops the Playwright process when aborted', async () => {
+    let pidFile = ''
+    await withCopy(
+      async (root) => {
+        pidFile = join(root, 'config.pid')
+        await writeFile(
+          join(root, 'playwright.config.ts'),
+          `require('node:fs').writeFileSync(${JSON.stringify(pidFile)}, String(process.pid))
+const end = Date.now() + 60_000
+while (Date.now() < end) {}
+export default {}
+`
+        )
+      },
+      async (root) => {
+        const controller = new AbortController()
+        const listing = listTests({
+          workspaceRoot: root,
+          configPath: join(root, 'playwright.config.ts'),
+          signal: controller.signal
+        })
+        const failed = expect(listing).rejects.toMatchObject({ code: 'LIST_FAILED' })
+        let pid = 0
+        for (let i = 0; i < 100 && !pid; i++) {
+          await new Promise((done) => setTimeout(done, 100))
+          pid = Number(await readFile(pidFile, 'utf8').catch(() => ''))
+        }
+        expect(pid).toBeGreaterThan(0)
+        controller.abort()
+        await failed
+        expect(() => process.kill(pid, 0)).toThrow()
+      }
+    )
+  }, 20_000)
 
   it('gives up on a config that never finishes loading', async () => {
     await withCopy(

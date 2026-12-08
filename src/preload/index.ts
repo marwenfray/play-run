@@ -20,6 +20,7 @@ const api: PlayRunApi = {
     start: (workspaceId, options) =>
       ipcRenderer.invoke(CHANNELS.runStart, { workspaceId, options }),
     cancel: (runId) => ipcRenderer.invoke(CHANNELS.runCancel, { runId }),
+    getActive: () => ipcRenderer.invoke(CHANNELS.runGetActive),
     onOutput: (callback) => subscribe(CHANNELS.runOutput, callback),
     onStatus: (callback) => subscribe(CHANNELS.runStatus, callback)
   }

@@ -1,10 +1,12 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, ipcMain, session } from 'electron'
-import { createWorkspaceRegistry, startRun } from '../core'
+import { app, BrowserWindow, ipcMain, Menu, session } from 'electron'
+import { createWorkspaceRegistry, listTests, startRun } from '../core'
 import { wrapHandler, type Register } from './ipc/handle'
 import { registerRunHandlers } from './ipc/run'
 import { registerWorkspaceHandlers } from './ipc/workspace'
-import { createRunManager, type RunManager } from './services/run-manager'
+import { buildMenuTemplate } from './menu'
+import { createListingManager } from './services/listing-manager'
+import { createRunManager } from './services/run-manager'
 import { buildWindowOptions } from './window'
 
 let mainWindow: BrowserWindow | null = null
@@ -29,7 +31,9 @@ export function createMainWindow(): BrowserWindow {
   return window
 }
 
-function registerIpc(): RunManager {
+type Stoppable = { cancelAll(): Promise<void> }
+
+function registerIpc(): Stoppable[] {
   const userData = app.getPath('userData')
   const registry = createWorkspaceRegistry(join(userData, 'workspaces.json'))
   const runs = createRunManager({
@@ -37,6 +41,8 @@ function registerIpc(): RunManager {
     runsDir: join(userData, 'runs'),
     emit: (channel, payload) => mainWindow?.webContents.send(channel, payload)
   })
+
+  const listings = createListingManager(listTests)
 
   const register: Register = (channel, schema, fn) => {
     ipcMain.handle(
@@ -48,13 +54,13 @@ function registerIpc(): RunManager {
       )
     )
   }
-  registerWorkspaceHandlers(register, registry, () => mainWindow)
+  registerWorkspaceHandlers(register, registry, listings, () => mainWindow)
   registerRunHandlers(register, registry, runs)
-  return runs
+  return [runs, listings]
 }
 
 /** Holds the quit until no test processes are left. */
-function stopRunsBeforeQuit(runs: RunManager): void {
+function stopProcessesBeforeQuit(owners: Stoppable[]): void {
   let stopping = false
   let stopped = false
   app.on('before-quit', (event) => {
@@ -62,7 +68,7 @@ function stopRunsBeforeQuit(runs: RunManager): void {
     event.preventDefault()
     if (stopping) return
     stopping = true
-    void runs.cancelAll().finally(() => {
+    void Promise.all(owners.map((owner) => owner.cancelAll())).finally(() => {
       stopped = true
       app.quit()
     })
@@ -73,7 +79,9 @@ void app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, done) => done(false))
   session.defaultSession.setPermissionCheckHandler(() => false)
 
-  stopRunsBeforeQuit(registerIpc())
+  const menu = buildMenuTemplate(app.isPackaged, process.platform)
+  if (menu) Menu.setApplicationMenu(Menu.buildFromTemplate(menu))
+  stopProcessesBeforeQuit(registerIpc())
   createMainWindow()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow()

@@ -4,7 +4,7 @@ import { RunControls } from '../features/terminal/RunControls'
 import { TerminalView } from '../features/terminal/TerminalView'
 import { TrustPrompt } from '../features/workspace/TrustPrompt'
 import { WorkspacePanel } from '../features/workspace/WorkspacePanel'
-import { useWorkspace, workspaceStore } from '../stores'
+import { runStore, useWorkspace, workspaceStore } from '../stores'
 
 export function App() {
   const workspace = useWorkspace((s) => s.workspace)
@@ -13,6 +13,7 @@ export function App() {
 
   useEffect(() => {
     void workspaceStore.getState().loadRecents()
+    void runStore.getState().restore()
   }, [])
 
   return (

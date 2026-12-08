@@ -80,6 +80,16 @@ describe('run manager', () => {
     await expect(manager.cancelAll()).resolves.toBeUndefined()
   })
 
+  it('reports the active run until it finishes', async () => {
+    const { manager, finish } = setup()
+    expect(manager.getActive()).toBeNull()
+    const { runId } = await manager.start(workspace, options)
+    expect(manager.getActive()).toEqual({ runId, status: 'running' })
+    finish({ status: 'passed', exitCode: 0 })
+    await flush()
+    expect(manager.getActive()).toBeNull()
+  })
+
   it('ignores a cancel for another run', async () => {
     const { manager, cancel } = setup()
     await manager.start(workspace, options)

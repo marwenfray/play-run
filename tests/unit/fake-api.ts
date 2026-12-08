@@ -28,6 +28,7 @@ export function fakeApi() {
     run: {
       start: vi.fn<PlayRunApi['run']['start']>(async () => ok({ runId: 'r1' })),
       cancel: vi.fn<PlayRunApi['run']['cancel']>(async () => ok(null)),
+      getActive: vi.fn<PlayRunApi['run']['getActive']>(async () => ok(null)),
       onOutput: () => () => {},
       onStatus: (callback: (event: RunStatusEvent) => void) => {
         statusListeners.push(callback)

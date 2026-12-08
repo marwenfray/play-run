@@ -10,6 +10,8 @@ export type RunState = {
   generation: number
   start(workspaceId: string, options: RunOptions): Promise<void>
   cancel(): Promise<void>
+  /** Re-attaches to a run that outlived a window reload. */
+  restore(): Promise<void>
 }
 
 export const isActive = (state: Pick<RunState, 'status'>) =>
@@ -35,6 +37,12 @@ export function createRunStore(api: PlayRunApi) {
       const result = await api.run.start(workspaceId, options)
       if (result.ok) set({ runId: result.data.runId })
       else set({ status: 'error', error: result.error.message })
+    },
+
+    async restore() {
+      const result = await api.run.getActive()
+      // Anything learned from events meanwhile is newer than this reply.
+      if (result.ok && result.data && get().runId === null && !isActive(get())) set(result.data)
     },
 
     async cancel() {
