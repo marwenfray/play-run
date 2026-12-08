@@ -24,3 +24,14 @@ export type RunReport = {
 
 /** How a run was made. Never holds env values. */
 export type RunMeta = { workspaceRoot: string; envFile: string | null }
+
+export type Explanation = {
+  summary: string
+  likelyCause: string
+  suggestedFix: string
+  confidence: 'low' | 'medium' | 'high'
+}
+
+export type StoredAnalysis =
+  | { ok: true; explanation: Explanation; model: string }
+  | { ok: false; error: string }
