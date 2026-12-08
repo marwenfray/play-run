@@ -114,6 +114,26 @@ by path.
 - LLM output is escaped; the report renders in a sandboxed frame.
 - API keys are encrypted with Electron `safeStorage`.
 
+## Environments and presets (Milestone 2)
+
+Proposed on 2026-12-08, awaiting review with the Milestone 2 plan.
+
+- A **preset** is the whole run form under a name: env file, base URL, projects or
+  browser, workers, headed, grep and grep-invert. Presets belong to one workspace.
+- The last used form is restored when a workspace is reopened.
+- **Env profiles** are the `.env` and `.env.*` files in the workspace root. Only their
+  names reach the renderer. Later wins: system environment, env file, base URL field,
+  then Play Run's own reporter variables.
+- The env file and base URL apply to listing as well as running.
+- The base URL variable name is set per workspace (default `BASE_URL`). Listing
+  reports whether projects actually picked the value up.
+- `--browser` is offered only when the config has no projects; Playwright rejects it
+  otherwise (checked on 1.65).
+- Env files are parsed with Node's `util.parseEnv`, so `dotenv` is not needed.
+
+IPC: `preset:list`, `preset:save`, `preset:delete`, `env:listProfiles`,
+`settings:update`; `workspace:listTests` also takes the environment.
+
 ## Milestones
 
 1. **Scaffold, workspace loader, terminal runner.** Done when the sample project
