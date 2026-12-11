@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createReportStore, followRuns } from '../../src/renderer/src/stores/report-store'
 import { createRunStore } from '../../src/renderer/src/stores/run-store'
 import { createWorkspaceStore } from '../../src/renderer/src/stores/workspace-store'
-import { fail, fakeApi, llmConfig, llmPreview, ok } from './fake-api'
+import { fail, fakeApi, llmConfig, llmPreview, ok, reportView } from './fake-api'
 
 const settings = { enabled: true, provider: 'anthropic' as const, model: 'claude-opus-5-5', baseUrl: null }
 const settle = () => new Promise((done) => setTimeout(done))
@@ -19,6 +19,32 @@ describe('report store', () => {
     const { store, api } = await opened()
     expect(api.report.get).toHaveBeenCalledWith('r1')
     expect(store.getState()).toMatchObject({ tab: 'report', runId: 'r1', view: { failures: 1 } })
+  })
+
+  it('opens the results summary from the same data as the report', async () => {
+    const { api } = fakeApi()
+    const store = createReportStore(api)
+    await store.getState().showSummary('r1')
+    expect(api.report.get).toHaveBeenCalledWith('r1')
+    expect(store.getState()).toMatchObject({ tab: 'summary', runId: 'r1', view: { failures: 1 } })
+  })
+
+  it('moves between the three tabs without losing the loaded run', async () => {
+    const { store, api } = await opened()
+    store.getState().showOutput()
+    expect(store.getState()).toMatchObject({ tab: 'output', runId: 'r1' })
+    await store.getState().showSummary('r1')
+    await store.getState().showReport('r1')
+    expect(store.getState().tab).toBe('report')
+    expect(api.report.get).toHaveBeenCalledTimes(3)
+  })
+
+  it('can show a tab before any run has finished', () => {
+    const { api } = fakeApi()
+    const store = createReportStore(api)
+    store.getState().showTab('summary')
+    expect(store.getState()).toMatchObject({ tab: 'summary', runId: null, view: null })
+    expect(api.report.get).not.toHaveBeenCalled()
   })
 
   it('shows why there is no report', async () => {
@@ -57,7 +83,7 @@ describe('report store', () => {
     const { api, progress } = fakeApi()
     let release: () => void = () => {}
     api.report.get.mockImplementationOnce(
-      () => new Promise((done) => (release = () => done(ok({ html: 'old', failures: 0, explained: 0 }))))
+      () => new Promise((done) => (release = () => done(ok(reportView({ html: 'old', failures: 0 })))))
     )
     const store = createReportStore(api)
     const first = store.getState().showReport('r0')
@@ -109,7 +135,7 @@ describe('report store', () => {
     const { store, api, progress } = await opened()
     await store.getState().requestPreview()
     await store.getState().confirmSend()
-    api.report.get.mockResolvedValue(ok({ html: 'explained', failures: 1, explained: 1 }))
+    api.report.get.mockResolvedValue(ok(reportView({ html: 'explained', explained: 1 })))
     progress({ done: 1, state: 'finished', error: 'One failed.' })
     await settle()
     expect(store.getState()).toMatchObject({

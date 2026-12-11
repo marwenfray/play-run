@@ -79,11 +79,21 @@ test('explains failures only after a preview, and survives the model failing', a
     const runAndOpenReport = async () => {
       await page.getByRole('button', { name: 'Run tests' }).click()
       await expect(status_).toHaveText('failed', { timeout: 60_000 })
-      await page.getByRole('tab', { name: 'Report' }).click()
+      await page.getByRole('tab', { name: 'HTML Report' }).click()
       await expect(report.getByText('1 failed')).toBeVisible()
     }
 
     await runAndOpenReport()
+
+    // The summary shows the same run as numbers: one failure, and both durations.
+    await page.getByRole('tab', { name: 'Results Summary' }).click()
+    const summary = page.getByTestId('results-summary')
+    await expect(summary.locator('dd', { hasText: /^1$/ }).first()).toBeVisible()
+    await expect(summary.getByText('Elapsed Time')).toBeVisible()
+    await expect(summary.getByText('Total Test Time')).toBeVisible()
+    await expect(summary.getByRole('cell', { name: 'failed', exact: true })).toBeVisible()
+    await page.getByRole('tab', { name: 'HTML Report' }).click()
+
     // The local report is complete: nothing is hidden from the user on their own screen.
     await expect(report.locator('body')).toContainText(SECRET)
 
@@ -142,7 +152,7 @@ test('explains failures only after a preview, and survives the model failing', a
 
     // A failing model leaves the report usable.
     status = 500
-    await page.getByRole('tab', { name: 'Output' }).click()
+    await page.getByRole('tab', { name: 'Terminal' }).click()
     await runAndOpenReport()
     // A test the reader closed stays closed when the report updates.
     await report.locator('summary').click()

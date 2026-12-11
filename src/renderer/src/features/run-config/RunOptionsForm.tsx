@@ -1,6 +1,6 @@
 import { BROWSERS, type Browser } from '../../../../shared/types'
 import { useWorkspace, workspaceStore } from '../../stores'
-import { field } from './styles'
+import { checkPill, field, optionLabel, pill } from './styles'
 import { TagFilter } from './TagFilter'
 
 function parseWorkers(text: string): number | null {
@@ -19,17 +19,41 @@ export function RunOptionsForm() {
     })
 
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
+    <div className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-2.5">
+        <div className="flex flex-col gap-1">
+          <span className={optionLabel}>Mode</span>
+          <div className="flex gap-1" role="group" aria-label="Mode">
+            <button
+              type="button"
+              className={pill}
+              aria-pressed={!settings.headed}
+              onClick={() => void setSettings({ headed: false })}
+            >
+              Headless
+            </button>
+            <button
+              type="button"
+              className={pill}
+              aria-pressed={settings.headed}
+              onClick={() => void setSettings({ headed: true })}
+            >
+              Headed
+            </button>
+          </div>
+        </div>
+
         {projects && projects.length > 0 && (
-          <fieldset>
-            <legend className="mb-1 text-muted">Projects (none selected runs all)</legend>
-            <div className="flex flex-wrap gap-x-3 gap-y-1 py-1">
+          <fieldset className="flex flex-col gap-1">
+            <legend className={`${optionLabel} mb-1`} title="Leave all off to run every project">
+              Projects
+            </legend>
+            <div className="flex flex-wrap gap-1">
               {projects.map((project) => (
-                <label key={project} className="flex items-center gap-1.5">
+                <label key={project} className={checkPill}>
                   <input
                     type="checkbox"
-                    className="accent-cue"
+                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                     checked={settings.projects.includes(project)}
                     onChange={(e) => toggle(project, e.target.checked)}
                   />
@@ -41,26 +65,34 @@ export function RunOptionsForm() {
         )}
 
         {projects && projects.length === 0 && (
-          <label className="flex flex-col gap-1">
-            <span className="text-muted">Browser</span>
-            <select
-              aria-label="Browser"
-              className={field}
-              value={settings.browser ?? ''}
-              onChange={(e) => void setSettings({ browser: (e.target.value || null) as Browser | null })}
-            >
-              <option value="">From your config</option>
+          <div className="flex flex-col gap-1">
+            <span className={optionLabel}>Browser</span>
+            <div className="flex gap-1" role="group" aria-label="Browser">
+              <button
+                type="button"
+                className={pill}
+                aria-pressed={settings.browser === null}
+                onClick={() => void setSettings({ browser: null })}
+              >
+                From your config
+              </button>
               {BROWSERS.map((browser) => (
-                <option key={browser} value={browser}>
+                <button
+                  key={browser}
+                  type="button"
+                  className={pill}
+                  aria-pressed={settings.browser === browser}
+                  onClick={() => void setSettings({ browser: browser as Browser })}
+                >
                   {browser}
-                </option>
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          </div>
         )}
 
         <label className="flex flex-col gap-1">
-          <span className="text-muted">Workers</span>
+          <span className={optionLabel}>Workers</span>
           <input
             className={`${field} w-20`}
             type="number"
@@ -73,7 +105,7 @@ export function RunOptionsForm() {
         </label>
 
         <label className="flex min-w-44 flex-1 flex-col gap-1">
-          <span className="text-muted">Only tests matching (grep or @tag)</span>
+          <span className="text-xs text-muted">Only tests matching (grep or @tag)</span>
           <input
             className={field}
             type="text"
@@ -85,7 +117,7 @@ export function RunOptionsForm() {
         </label>
 
         <label className="flex min-w-44 flex-1 flex-col gap-1">
-          <span className="text-muted">Exclude tests matching</span>
+          <span className="text-xs text-muted">Exclude tests matching</span>
           <input
             className={field}
             type="text"
@@ -94,16 +126,6 @@ export function RunOptionsForm() {
             value={settings.grepInvert ?? ''}
             onChange={(e) => void setSettings({ grepInvert: e.target.value || null })}
           />
-        </label>
-
-        <label className="flex items-center gap-1.5 py-1">
-          <input
-            type="checkbox"
-            className="accent-cue"
-            checked={settings.headed}
-            onChange={(e) => void setSettings({ headed: e.target.checked })}
-          />
-          Show browser (headed)
         </label>
       </div>
       <TagFilter />

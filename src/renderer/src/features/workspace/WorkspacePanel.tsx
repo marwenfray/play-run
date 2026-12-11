@@ -16,7 +16,7 @@ export function WorkspacePanel() {
     <aside className="flex w-72 shrink-0 flex-col border-r border-rule bg-panel">
       <div className="p-3">
         <button
-          className="w-full rounded border border-rule px-3 py-1.5 font-medium hover:border-muted"
+          className="w-full rounded-md border border-rule px-3 py-1.5 font-semibold hover:bg-hover"
           disabled={busy}
           onClick={() => void workspaceStore.getState().pick()}
         >
@@ -31,7 +31,7 @@ export function WorkspacePanel() {
             {recents.map((recent) => (
               <li key={recent.id}>
                 <button
-                  className="w-full truncate rounded px-2 py-1 text-left hover:bg-bench aria-[current]:bg-bench aria-[current]:text-cue"
+                  className="w-full truncate rounded px-2 py-1 text-left hover:bg-hover aria-[current]:bg-hover aria-[current]:text-cue"
                   aria-current={recent.id === workspace?.id || undefined}
                   title={recent.rootPath}
                   disabled={busy}

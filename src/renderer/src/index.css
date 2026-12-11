@@ -2,16 +2,20 @@
 @import '@xterm/xterm/css/xterm.css';
 
 @theme {
-  --color-bench: #151a23;
-  --color-panel: #1d2430;
-  --color-rule: #303a4b;
-  --color-ink: #e7ebf0;
-  --color-muted: #96a3b8;
-  --color-cue: #f2b632;
-  --color-pass: #4cc38a;
-  --color-fail: #f2706f;
-  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace;
+  --color-bench: #0f1117;
+  --color-panel: #161b27;
+  --color-rule: #252d3d;
+  --color-hover: #1e2535;
+  --color-ink: #e2e8f0;
+  --color-muted: #8190a6;
+  /* The accent. Run, the active tab and the focus ring. */
+  --color-cue: #4f8ef7;
+  --color-cue-strong: #3b7de8;
+  --color-pass: #22c55e;
+  --color-fail: #ef4444;
+  --color-warn: #f59e0b;
+  --font-sans: 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Cascadia Code', Consolas, 'Fira Mono', monospace;
 }
 
 :root {
@@ -34,5 +38,20 @@ body {
 }
 
 button {
-  @apply cursor-pointer disabled:cursor-not-allowed disabled:opacity-45;
+  @apply cursor-pointer disabled:cursor-not-allowed disabled:opacity-40;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-rule);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-muted);
 }

@@ -1,5 +1,6 @@
 import type { SuiteNode } from '../../../../shared/types'
 import { useWorkspace, workspaceStore } from '../../stores'
+import { pill } from './styles'
 
 function collectTags(suites: SuiteNode[], tags = new Set<string>()): Set<string> {
   for (const suite of suites) {
@@ -22,7 +23,7 @@ export function TagFilter() {
         <button
           key={tag}
           type="button"
-          className="rounded-full border border-rule px-2.5 py-0.5 text-xs hover:border-muted aria-pressed:border-cue aria-pressed:text-cue"
+          className={pill}
           aria-pressed={grep === tag}
           onClick={() =>
             void workspaceStore.getState().setSettings({ grep: grep === tag ? null : tag })

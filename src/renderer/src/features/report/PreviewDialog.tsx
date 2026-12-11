@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { reportStore, useReport } from '../../stores'
-import { quietButton } from '../run-config/styles'
+import { primaryButton, quietButton } from '../run-config/styles'
 
 const block =
   'rounded border border-rule bg-bench p-2 font-mono text-xs whitespace-pre-wrap break-words'
@@ -37,7 +37,7 @@ export function PreviewDialog() {
               replaced, but check the text: this cannot catch everything.
             </p>
             {preview.omitted > 0 && (
-              <p className="text-cue">
+              <p className="text-warn">
                 {preview.omitted} more failures are over the limit and will not be sent.
               </p>
             )}
@@ -60,7 +60,7 @@ export function PreviewDialog() {
             </button>
             <button
               type="button"
-              className="rounded bg-cue px-4 py-1 font-semibold text-bench"
+              className={primaryButton}
               onClick={() => void confirmSend()}
             >
               Send

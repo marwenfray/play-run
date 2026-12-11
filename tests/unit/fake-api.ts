@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 import type { LlmProgressEvent, PlayRunApi, RunStatusEvent } from '../../src/shared/ipc'
-import type { LlmPreview } from '../../src/shared/report'
+import type { LlmPreview, ReportView } from '../../src/shared/report'
 import {
   DEFAULT_SETTINGS,
   type LlmConfigView,
@@ -8,6 +8,21 @@ import {
   type Workspace,
   type WorkspaceSettings
 } from '../../src/shared/types'
+
+/** A report view with nothing in its summary. */
+export const reportView = (patch: Partial<ReportView> = {}): ReportView => ({
+  html: '<p>report</p>',
+  failures: 1,
+  explained: 0,
+  summary: {
+    total: 0,
+    counts: { passed: 0, failed: 0, flaky: 0, skipped: 0 },
+    elapsedMs: 0,
+    testTimeMs: 0,
+    rows: []
+  },
+  ...patch
+})
 
 export const workspaceSettings = (patch: Partial<WorkspaceSettings> = {}): WorkspaceSettings => ({
   baseUrlVar: 'BASE_URL',
@@ -63,7 +78,7 @@ export function fakeApi() {
     },
     report: {
       get: vi.fn<PlayRunApi['report']['get']>(async () =>
-        ok({ html: '<p>report</p>', failures: 1, explained: 0 })
+        ok(reportView())
       ),
       openNative: vi.fn<PlayRunApi['report']['openNative']>(async () => ok(null))
     },

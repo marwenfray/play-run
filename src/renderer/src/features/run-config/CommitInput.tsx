@@ -1,4 +1,4 @@
-import { field } from './styles'
+import { field, optionLabel } from './styles'
 
 /**
  * A text field that applies on Enter or when focus leaves, so typing does not
@@ -21,7 +21,7 @@ export function CommitInput(props: {
 
   return (
     <label className={`flex flex-col gap-1 ${props.className ?? ''}`}>
-      <span className="text-muted">{props.label}</span>
+      <span className={optionLabel}>{props.label}</span>
       <input
         // Remounts when the value changes from outside, such as picking a preset.
         key={props.value}

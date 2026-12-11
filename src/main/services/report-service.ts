@@ -11,6 +11,7 @@ import {
   readAnalyses,
   readRun,
   renderReport,
+  summarize,
   type createProvider,
   type LlmConfigStore
 } from '../../core'
@@ -107,7 +108,8 @@ export function createReportService(deps: {
           screenshots: await loadScreenshots(report, dir)
         }),
         failures: failed.length,
-        explained: failed.filter((test) => analyses[test.id]?.ok).length
+        explained: failed.filter((test) => analyses[test.id]?.ok).length,
+        summary: summarize(report)
       }
     },
 

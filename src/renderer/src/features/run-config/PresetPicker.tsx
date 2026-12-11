@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useWorkspace, workspaceStore } from '../../stores'
-import { field, quietButton } from './styles'
+import { field, optionLabel, quietButton } from './styles'
 
 export function PresetPicker() {
   const presets = useWorkspace((s) => s.presets)
@@ -17,7 +17,7 @@ export function PresetPicker() {
   return (
     <div className="flex flex-wrap items-end gap-2">
       <label className="flex flex-col gap-1">
-        <span className="text-muted">Preset</span>
+        <span className={optionLabel}>Preset</span>
         <select
           aria-label="Preset"
           className={`${field} min-w-36`}
@@ -40,7 +40,7 @@ export function PresetPicker() {
         }}
       >
         <label className="flex flex-col gap-1">
-          <span className="text-muted">Preset name</span>
+          <span className={optionLabel}>Preset name</span>
           <input
             className={`${field} w-32`}
             maxLength={60}

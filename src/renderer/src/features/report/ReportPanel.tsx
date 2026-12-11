@@ -1,11 +1,14 @@
-import { reportStore, useReport } from '../../stores'
-import { quietButton } from '../run-config/styles'
+import { reportStore, useReport, useRun } from '../../stores'
+import { primaryButton, quietButton } from '../run-config/styles'
 import { LlmSettingsForm } from './LlmSettingsForm'
+import { NoReport } from './NoReport'
 import { PreviewDialog } from './PreviewDialog'
 import { ReportFrame } from './ReportFrame'
 
 export function ReportPanel() {
   const view = useReport((s) => s.view)
+  const runId = useReport((s) => s.runId)
+  const finished = useRun((s) => s.status === 'passed' || s.status === 'failed')
   const progress = useReport((s) => s.progress)
   const error = useReport((s) => s.error)
   const settingsOpen = useReport((s) => s.settingsOpen)
@@ -22,12 +25,14 @@ export function ReportPanel() {
     summary = 'No failures to explain'
   }
 
+  if (!runId || !finished) return <NoReport what="report" />
+
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-2 px-4 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-rule px-4 py-2">
         <button
           type="button"
-          className="rounded bg-cue px-3 py-1 font-semibold text-bench"
+          className={primaryButton}
           disabled={!view || left === 0 || progress !== null}
           onClick={() => void requestPreview()}
         >

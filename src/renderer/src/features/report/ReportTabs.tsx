@@ -1,36 +1,47 @@
 import { reportStore, useReport, useRun } from '../../stores'
+import type { ReportTab } from '../../stores/report-store'
 
-const tab = 'border-b-2 px-3 py-1.5'
+const tab = 'border-b-2 px-5 py-2 text-[12.5px] transition-colors'
 const tone = (selected: boolean) =>
-  selected ? 'border-cue font-semibold' : 'border-transparent text-muted'
+  selected ? 'border-cue text-cue' : 'border-transparent text-muted hover:text-ink'
 
-/** Switches between the live output and the report of the finished run. */
+const TABS: { id: ReportTab; label: string }[] = [
+  { id: 'output', label: 'Terminal' },
+  { id: 'report', label: 'HTML Report' },
+  { id: 'summary', label: 'Results Summary' }
+]
+
+/** Switches between the live output, the report and the summary of a finished run. */
 export function ReportTabs() {
   const current = useReport((s) => s.tab)
   const runId = useRun((s) => s.runId)
   const finished = useRun((s) => s.status === 'passed' || s.status === 'failed')
 
+  const open = (id: ReportTab) => {
+    // Without a finished run there is nothing to load; the tab says so.
+    if (id === 'output' || !finished || !runId) reportStore.getState().showTab(id)
+    else if (id === 'report') void reportStore.getState().showReport(runId)
+    else void reportStore.getState().showSummary(runId)
+  }
+
   return (
-    <div className="flex gap-1 border-b border-rule px-3" role="tablist" aria-label="Run results">
-      <button
-        type="button"
-        role="tab"
-        aria-selected={current === 'output'}
-        className={`${tab} ${tone(current === 'output')}`}
-        onClick={() => reportStore.getState().showOutput()}
-      >
-        Output
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={current === 'report'}
-        className={`${tab} ${tone(current === 'report')}`}
-        disabled={!finished || !runId}
-        onClick={() => runId && void reportStore.getState().showReport(runId)}
-      >
-        Report
-      </button>
+    <div
+      className="flex shrink-0 border-b border-rule bg-panel"
+      role="tablist"
+      aria-label="Run results"
+    >
+      {TABS.map(({ id, label }) => (
+        <button
+          key={id}
+          type="button"
+          role="tab"
+          aria-selected={current === id}
+          className={`${tab} ${tone(current === id)}`}
+          onClick={() => open(id)}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   )
 }

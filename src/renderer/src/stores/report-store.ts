@@ -4,8 +4,10 @@ import type { LlmPreview, ReportView } from '../../../shared/report'
 import { llmSettingsSchema } from '../../../shared/schemas'
 import type { LlmConfigView, LlmSettings } from '../../../shared/types'
 
+export type ReportTab = 'output' | 'report' | 'summary'
+
 export type ReportState = {
-  tab: 'output' | 'report'
+  tab: ReportTab
   /** The run whose report is loaded. */
   runId: string | null
   view: ReportView | null
@@ -16,7 +18,10 @@ export type ReportState = {
   error: string | null
   notice: string | null
   showOutput(): void
+  /** Switches tab without loading anything, for when no run has finished. */
+  showTab(tab: ReportTab): void
   showReport(runId: string): Promise<void>
+  showSummary(runId: string): Promise<void>
   openNative(): Promise<void>
   toggleSettings(): Promise<void>
   loadConfig(): Promise<void>
@@ -51,6 +56,12 @@ export function createReportStore(api: PlayRunApi) {
     // Answers that arrive after the user moved to another run are dropped.
     const stillOn = (runId: string) => get().runId === runId
 
+    async function open(tab: ReportTab, runId: string): Promise<void> {
+      if (!stillOn(runId)) set({ ...closed, runId })
+      set({ tab })
+      await load(runId)
+    }
+
     async function load(runId: string): Promise<void> {
       const result = await api.report.get(runId)
       if (!stillOn(runId)) return
@@ -64,12 +75,9 @@ export function createReportStore(api: PlayRunApi) {
       settingsOpen: false,
 
       showOutput: () => set({ tab: 'output' }),
-
-      async showReport(runId) {
-        if (!stillOn(runId)) set({ ...closed, runId })
-        set({ tab: 'report' })
-        await load(runId)
-      },
+      showTab: (tab) => set({ tab }),
+      showReport: (runId) => open('report', runId),
+      showSummary: (runId) => open('summary', runId),
 
       async openNative() {
         const { runId } = get()

@@ -44,7 +44,33 @@ export type Payload = {
   omitted: number
 }
 
-export type ReportView = { html: string; failures: number; explained: number }
+/** One line of the results table. */
+export type SummaryRow = {
+  id: string
+  title: string
+  file: string
+  project: string
+  outcome: Outcome
+  durationMs: number
+}
+
+/** The numbers behind the Results Summary tab. */
+export type ReportSummary = {
+  total: number
+  counts: Record<Outcome, number>
+  /** Wall-clock time of the run. */
+  elapsedMs: number
+  /** All the tests' own times added up; larger than elapsed when workers run in parallel. */
+  testTimeMs: number
+  rows: SummaryRow[]
+}
+
+export type ReportView = {
+  html: string
+  failures: number
+  explained: number
+  summary: ReportSummary
+}
 
 /** Shown to the user before anything is sent. */
 export type LlmPreview = Payload & { destination: string; model: string; digest: string }

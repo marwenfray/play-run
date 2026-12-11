@@ -1,7 +1,7 @@
 import { useWorkspace, workspaceStore } from '../../stores'
 import { CommitInput } from './CommitInput'
 import { PresetPicker } from './PresetPicker'
-import { field } from './styles'
+import { field, optionLabel } from './styles'
 
 export function EnvironmentBar() {
   const envFile = useWorkspace((s) => s.settings.envFile)
@@ -18,7 +18,7 @@ export function EnvironmentBar() {
       <PresetPicker />
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1">
-          <span className="text-muted">Env file</span>
+          <span className={optionLabel}>Env file</span>
           <select
             aria-label="Env file"
             className={`${field} min-w-36`}
@@ -51,12 +51,12 @@ export function EnvironmentBar() {
         />
       </div>
       {status === 'ignored' && (
-        <p className="text-cue" role="status">
+        <p className="text-warn" role="status">
           Your config does not use {baseUrlVar}, so the base URL has no effect.
         </p>
       )}
       {status === 'partial' && (
-        <p className="text-cue" role="status">
+        <p className="text-warn" role="status">
           Some projects set their own base URL.
         </p>
       )}
