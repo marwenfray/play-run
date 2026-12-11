@@ -9,6 +9,7 @@ import type {
   OutputStream,
   RecentWorkspace,
   RunSettings,
+  RunTarget,
   RunStatus,
   TestListing,
   Workspace,
@@ -100,7 +101,11 @@ export interface PlayRunApi {
     listTests(id: string, target: ListTarget): Promise<IpcResult<TestListing>>
   }
   run: {
-    start(workspaceId: string, settings: RunSettings): Promise<IpcResult<{ runId: string }>>
+    start(
+      workspaceId: string,
+      settings: RunSettings,
+      targets?: RunTarget[]
+    ): Promise<IpcResult<{ runId: string }>>
     cancel(runId: string): Promise<IpcResult<null>>
     getActive(): Promise<IpcResult<ActiveRun | null>>
     onOutput(callback: (event: RunOutputEvent) => void): () => void

@@ -8,7 +8,7 @@ import {
   type RunOutputEvent,
   type RunStatusEvent
 } from '../../shared/ipc'
-import type { RunSettings, Workspace } from '../../shared/types'
+import type { RunSettings, RunTarget, Workspace } from '../../shared/types'
 
 export function createRunManager(deps: {
   startRun: typeof startRun
@@ -22,7 +22,8 @@ export function createRunManager(deps: {
   async function start(
     workspace: Workspace,
     settings: RunSettings,
-    baseUrlVar: string
+    baseUrlVar: string,
+    targets: RunTarget[] = []
   ): Promise<{ runId: string }> {
     if (!workspace.trusted) {
       throw new PlayRunError('UNTRUSTED_WORKSPACE', 'Trust this folder before running its tests.')
@@ -42,6 +43,7 @@ export function createRunManager(deps: {
         configPath: workspace.configPath,
         runDir: join(deps.runsDir, runId),
         options: settings,
+        targets,
         environment: { envFile: settings.envFile, baseUrl: settings.baseUrl },
         baseUrlVar
       },

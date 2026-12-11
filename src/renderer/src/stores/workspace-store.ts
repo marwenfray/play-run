@@ -6,6 +6,8 @@ import {
   type Preset,
   type RecentWorkspace,
   type RunSettings,
+  type RunTarget,
+  type SuiteNode,
   type TestListing,
   type Workspace,
   type WorkspaceSettings
@@ -16,6 +18,8 @@ export type WorkspaceState = {
   recents: RecentWorkspace[]
   listing: TestListing | null
   settings: RunSettings
+  /** Tests picked in the tree. Empty means every test runs. Never saved. */
+  selection: RunTarget[]
   presets: Preset[]
   selectedPresetId: string | null
   envFiles: string[]
@@ -26,6 +30,9 @@ export type WorkspaceState = {
   pick(): Promise<void>
   openRecent(id: string): Promise<void>
   trust(): Promise<void>
+  /** Without `additive` the pick replaces the selection; with it, the pick is toggled. */
+  select(target: RunTarget, additive: boolean): void
+  clearSelection(): void
   setSettings(patch: Partial<RunSettings>): Promise<void>
   selectPreset(id: string | null): Promise<void>
   savePreset(name: string): Promise<void>
@@ -44,9 +51,22 @@ const sameSettings = (a: RunSettings, b: RunSettings) =>
     (key) => JSON.stringify(a[key]) === JSON.stringify(b[key])
   )
 
+const sameTarget = (a: RunTarget, b: RunTarget) => a.file === b.file && a.line === b.line
+
+/** Is this pick still something the listing offers? */
+function exists(suites: SuiteNode[], target: RunTarget): boolean {
+  return suites.some(
+    (suite) =>
+      (suite.file === target.file &&
+        (target.line === null || suite.tests.some((test) => test.line === target.line))) ||
+      exists(suite.suites, target)
+  )
+}
+
 const fresh = {
   listing: null,
   settings: DEFAULT_SETTINGS,
+  selection: [],
   presets: [],
   selectedPresetId: null,
   envFiles: [],
@@ -73,7 +93,16 @@ export function createWorkspaceStore(api: PlayRunApi) {
         set({ listing: null, error: result.error.message, loading: false })
         return
       }
-      set({ listing: result.data, loading: false, settings: fit(get().settings, result.data) })
+      set({
+        listing: result.data,
+        loading: false,
+        settings: fit(get().settings, result.data),
+        // A failed listing says nothing about the tests, so the picks stay.
+        selection:
+          result.data.errors.length > 0
+            ? get().selection
+            : get().selection.filter((target) => exists(result.data.suites, target))
+      })
     }
 
     // Saved choices the config no longer offers would otherwise be stuck, unseen.
@@ -162,6 +191,19 @@ export function createWorkspaceStore(api: PlayRunApi) {
         set({ workspace })
         await list()
       },
+
+      select(target, additive) {
+        const current = get().selection
+        if (!additive) {
+          set({ selection: [target] })
+        } else if (current.some((t) => sameTarget(t, target))) {
+          set({ selection: current.filter((t) => !sameTarget(t, target)) })
+        } else {
+          set({ selection: [...current, target] })
+        }
+      },
+
+      clearSelection: () => set({ selection: [] }),
 
       async setSettings(patch) {
         if (patch.baseUrl && !baseUrlSchema.safeParse(patch.baseUrl).success) {

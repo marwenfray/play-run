@@ -16,10 +16,17 @@ export function StatusBar() {
   const status = useRun((s) => s.status)
   const settings = useWorkspace((s) => s.settings)
   const trusted = useWorkspace((s) => Boolean(s.workspace?.trusted))
+  const selection = useWorkspace((s) => s.selection)
 
   let scope = 'Open a folder to begin'
   if (trusted) {
-    scope = settings.grep ? `Only tests matching ${settings.grep}` : 'No filter: will run all tests'
+    const picked =
+      selection.length === 0
+        ? 'No selection: will run all tests'
+        : selection.length === 1
+          ? `Selected: ${selection[0].file}${selection[0].line === null ? '' : `:${selection[0].line}`}`
+          : `Selected ${selection.length} items`
+    scope = settings.grep ? `${picked}, matching ${settings.grep}` : picked
   }
 
   return (

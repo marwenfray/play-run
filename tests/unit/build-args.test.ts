@@ -73,4 +73,44 @@ describe('buildTestCommand', () => {
     expect(env.ELECTRON_RUN_AS_NODE).toBeUndefined()
     expect(env.KEEP).toBe('yes')
   })
+
+  describe('selected tests', () => {
+    const filters = (targets: { file: string; line: number | null }[]) =>
+      buildTestCommand({ ...base, options: none, targets }).args.slice(5)
+
+    it('adds nothing when nothing is selected', () => {
+      expect(buildTestCommand({ ...base, options: none, targets: [] }).args).toHaveLength(5)
+      expect(buildTestCommand({ ...base, options: none }).args).toHaveLength(5)
+    })
+
+    it('turns a file into a filter that matches that file name only', () => {
+      const [filter] = filters([{ file: 'tests/pass.spec.ts', line: null }])
+      const matches = (path: string) => new RegExp(filter, 'i').test(path)
+      expect(matches('C:\\repo\\tests\\pass.spec.ts')).toBe(true)
+      expect(matches('/repo/tests/pass.spec.ts')).toBe(true)
+      expect(matches('/repo/tests/bypass.spec.ts')).toBe(false)
+      expect(matches('/repo/tests/pass-spec-ts')).toBe(false)
+    })
+
+    it('adds the line for a single test', () => {
+      const [filter] = filters([{ file: 'a/b.spec.ts', line: 12 }])
+      expect(filter.endsWith(':12')).toBe(true)
+    })
+
+    it('passes one filter per target, in order', () => {
+      const result = filters([
+        { file: 'a.spec.ts', line: null },
+        { file: 'b.spec.ts', line: 3 }
+      ])
+      expect(result).toHaveLength(2)
+      expect(result[1].endsWith(':3')).toBe(true)
+    })
+
+    it('keeps regular-expression characters in a name literal, and never starts like a flag', () => {
+      const [filter] = filters([{ file: '--weird (1)+[x].spec.ts', line: null }])
+      expect(filter.startsWith('-')).toBe(false)
+      expect(new RegExp(filter, 'i').test('/r/--weird (1)+[x].spec.ts')).toBe(true)
+      expect(new RegExp(filter, 'i').test('/r/--weird 1x.spec.ts')).toBe(false)
+    })
+  })
 })

@@ -186,4 +186,93 @@ describe('workspace store', () => {
     expect(state().envFiles).toEqual(['.env.new'])
     expect(api.workspace.listTests).toHaveBeenCalledOnce()
   })
+
+  describe('picking tests', () => {
+    const file = (name: string, lines: number[]) => ({
+      title: name,
+      file: name,
+      tests: lines.map((line) => ({ title: 't' + line, line, tags: [] })),
+      suites: []
+    })
+    const withTests = () => ({
+      ...listing(['alpha']),
+      suites: [file('a.spec.ts', [3, 9]), file('b.spec.ts', [4])]
+    })
+    const a = { file: 'a.spec.ts', line: null }
+    const a3 = { file: 'a.spec.ts', line: 3 }
+    const b4 = { file: 'b.spec.ts', line: 4 }
+
+    async function withListing() {
+      const fake = fakeApi()
+      fake.api.preset.list.mockResolvedValue(ok(workspaceSettings()))
+      fake.api.workspace.listTests.mockResolvedValue(ok(withTests()))
+      const store = createWorkspaceStore(fake.api)
+      await store.getState().pick()
+      return { ...fake, store, state: () => store.getState() }
+    }
+
+    it('starts with nothing picked, which means everything runs', async () => {
+      const { state } = await withListing()
+      expect(state().selection).toEqual([])
+    })
+
+    it('a plain pick replaces the selection', async () => {
+      const { state } = await withListing()
+      state().select(a3, false)
+      state().select(b4, false)
+      expect(state().selection).toEqual([b4])
+    })
+
+    it('a pick with Ctrl adds, and picking the same thing again removes it', async () => {
+      const { state } = await withListing()
+      state().select(a3, false)
+      state().select(b4, true)
+      expect(state().selection).toEqual([a3, b4])
+      state().select(a3, true)
+      expect(state().selection).toEqual([b4])
+    })
+
+    it('a file and one of its tests are different picks', async () => {
+      const { state } = await withListing()
+      state().select(a, false)
+      state().select(a3, true)
+      expect(state().selection).toEqual([a, a3])
+    })
+
+    it('can be cleared', async () => {
+      const { state } = await withListing()
+      state().select(a, false)
+      state().clearSelection()
+      expect(state().selection).toEqual([])
+    })
+
+    it('is not saved with the settings or a preset', async () => {
+      const { state, api } = await withListing()
+      api.settings.update.mockClear()
+      state().select(a, false)
+      expect(api.settings.update).not.toHaveBeenCalled()
+      expect(state().settings).toEqual(DEFAULT_SETTINGS)
+    })
+
+    it('is forgotten when another folder is opened', async () => {
+      const { state, api } = await withListing()
+      state().select(a, false)
+      api.workspace.openRecent.mockResolvedValueOnce(ok(workspace({ id: 'other' })))
+      await state().openRecent('other')
+      expect(state().selection).toEqual([])
+    })
+
+    it('drops picks that a new listing no longer has', async () => {
+      const { state, api } = await withListing()
+      state().select(a, false)
+      state().select(a3, true)
+      state().select({ file: 'a.spec.ts', line: 9 }, true)
+      state().select(b4, true)
+      api.workspace.listTests.mockResolvedValue(
+        ok({ ...listing(['alpha']), suites: [file('a.spec.ts', [3])] })
+      )
+      await state().refresh()
+      expect(state().selection).toEqual([a, a3])
+    })
+  })
 })

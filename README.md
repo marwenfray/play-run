@@ -46,11 +46,20 @@ npm run dev
 2. **Trust the folder.** Listing and running tests executes its code, so only trust
    projects you would run yourself.
 3. Choose projects (or a browser), workers, filters and headed mode.
-4. Select **Run tests**, and **Cancel** to stop.
-5. When the run ends, open the **Report** tab.
+4. Optionally pick tests in the list on the left (see below).
+5. Select **Run tests**, and **Cancel** to stop.
+6. When the run ends, open the **HTML Report** or **Results Summary** tab.
 
 Runs started in Play Run use the `list`, `json` and `html` reporters in place of the
 ones in your config. Results are kept in the app's data folder, not in your project.
+
+### Picking tests
+
+Click a file or a test in the list to run just that; **Ctrl+click** (Cmd on a Mac) adds
+more or removes one. Use the arrow to open a file. **Clear** goes back to running
+everything, which is also what happens when nothing is picked. The picks apply to the next
+run only: they are not saved, and not part of a preset. Projects, filters and tags still
+apply on top of them.
 
 ### Environments and presets
 
@@ -71,7 +80,8 @@ ones in your config. Results are kept in the app's data folder, not in your proj
 
 ### Reports
 
-The **Report** tab shows failures first, then flaky, passed and skipped tests.
+The **Results Summary** tab shows the counts, the elapsed time and the total test time,
+and one line per test. The **HTML Report** tab shows failures first, then flaky, passed and skipped tests.
 **Open Playwright report** opens Playwright's own report in your browser. Only the
 latest run can be opened in the app, and a cancelled run may have no report.
 

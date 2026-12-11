@@ -36,7 +36,16 @@ export const environmentSchema = z.object({
 })
 export const runSettingsSchema = runOptionsSchema.extend(environmentSchema.shape)
 
-export const runStartSchema = z.object({ workspaceId: id, settings: runSettingsSchema })
+export const runTargetSchema = z.object({
+  file: z.string().min(1).max(500),
+  line: z.number().int().min(1).max(1_000_000).nullable()
+})
+
+export const runStartSchema = z.object({
+  workspaceId: id,
+  settings: runSettingsSchema,
+  targets: z.array(runTargetSchema).max(500).default([])
+})
 export const listTestsSchema = z.object({
   id,
   target: environmentSchema.extend({ browser: z.enum(BROWSERS).nullable() })

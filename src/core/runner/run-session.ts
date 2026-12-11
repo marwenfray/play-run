@@ -3,7 +3,13 @@ import { readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { RunMeta } from '../../shared/report'
-import type { Environment, OutputStream, RunOptions, RunStatus } from '../../shared/types'
+import type {
+  Environment,
+  OutputStream,
+  RunOptions,
+  RunStatus,
+  RunTarget
+} from '../../shared/types'
 import { resolvePlaywright } from '../workspace/resolve-playwright'
 import { buildTestCommand } from './build-args'
 import { buildEnvironment } from './build-environment'
@@ -15,6 +21,8 @@ export type RunInput = {
   configPath: string
   runDir: string
   options: RunOptions
+  /** Tests picked in the tree; empty runs everything. */
+  targets?: RunTarget[]
   /** The system environment; defaults to this process's. */
   env?: NodeJS.ProcessEnv
   environment?: Environment

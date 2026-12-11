@@ -46,6 +46,17 @@ describe('run manager', () => {
     ])
   })
 
+  it('hands the picked tests to the runner, and none when nothing is picked', async () => {
+    const picked = [{ file: 'a.spec.ts', line: 3 }]
+    const first = setup()
+    await first.manager.start(workspace, options, 'BASE_URL', picked)
+    expect(first.startRun.mock.calls[0][0]).toMatchObject({ targets: picked })
+
+    const second = setup()
+    await second.manager.start(workspace, options, 'BASE_URL')
+    expect(second.startRun.mock.calls[0][0]).toMatchObject({ targets: [] })
+  })
+
   it('refuses to run an untrusted workspace', async () => {
     const { manager, startRun } = setup()
     await expect(manager.start({ ...workspace, trusted: false }, options, 'BASE_URL')).rejects.toMatchObject({

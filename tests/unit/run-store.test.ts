@@ -77,4 +77,12 @@ describe('run store', () => {
     await Promise.all([store.getState().start('a', options), store.getState().start('a', options)])
     expect(api.run.start).toHaveBeenCalledOnce()
   })
+
+  it('sends the picked tests with the run', async () => {
+    const { api } = fakeApi()
+    const store = createRunStore(api)
+    const targets = [{ file: 'tests/a.spec.ts', line: null }]
+    await store.getState().start('a', DEFAULT_SETTINGS, targets)
+    expect(api.run.start).toHaveBeenCalledWith('a', DEFAULT_SETTINGS, targets)
+  })
 })

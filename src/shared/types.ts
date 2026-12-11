@@ -28,6 +28,9 @@ export type RunOptions = {
   browser: Browser | null
 }
 
+/** One thing picked in the test tree: a whole file, or a single test at a line of it. */
+export type RunTarget = { file: string; line: number | null }
+
 /** Where tests point. `envFile` is a file name in the workspace root, never a path. */
 export type Environment = { envFile: string | null; baseUrl: string | null }
 

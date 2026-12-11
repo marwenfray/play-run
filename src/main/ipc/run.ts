@@ -10,9 +10,9 @@ export function registerRunHandlers(
   runs: RunManager,
   presets: PresetStore
 ): void {
-  register(CHANNELS.runStart, runStartSchema, async ({ workspaceId, settings }) => {
+  register(CHANNELS.runStart, runStartSchema, async ({ workspaceId, settings, targets }) => {
     const workspace = await registry.get(workspaceId)
-    return runs.start(workspace, settings, (await presets.get(workspace.id)).baseUrlVar)
+    return runs.start(workspace, settings, (await presets.get(workspace.id)).baseUrlVar, targets)
   })
   register(CHANNELS.runGetActive, noInputSchema, async () => runs.getActive())
   register(CHANNELS.runCancel, runCancelSchema, async ({ runId }) => {

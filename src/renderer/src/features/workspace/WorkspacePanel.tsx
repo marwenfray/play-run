@@ -11,6 +11,7 @@ export function WorkspacePanel() {
   }
   // Switching folders mid-run would detach the output from what is shown.
   const busy = useRun(isActive)
+  const picked = useWorkspace((s) => s.selection.length)
 
   return (
     <aside className="flex w-72 shrink-0 flex-col border-r border-rule bg-panel">
@@ -48,6 +49,14 @@ export function WorkspacePanel() {
       <section className="min-h-0 flex-1 overflow-auto border-t border-rule p-3">
         <div className="mb-1 flex items-center justify-between">
           <h2 className="font-semibold">Tests</h2>
+          {picked > 0 && (
+            <button
+              className="ml-auto rounded px-2 py-0.5 text-cue hover:underline"
+              onClick={() => workspaceStore.getState().clearSelection()}
+            >
+              Clear ({picked})
+            </button>
+          )}
           {workspace?.trusted && (
             <button
               className="rounded px-2 py-0.5 text-muted hover:text-ink"
@@ -61,6 +70,11 @@ export function WorkspacePanel() {
         {!workspace && <p className="text-muted">Open a Playwright project to see its tests.</p>}
         {workspace && !workspace.trusted && (
           <p className="text-muted">Trust the folder to list its tests.</p>
+        )}
+        {listing && listing.suites.length > 0 && (
+          <p className="mb-2 text-xs text-muted">
+            Click to select, Ctrl+click to add. With nothing selected, every test runs.
+          </p>
         )}
         {loading && <p className="text-muted">Listing tests…</p>}
         {listing && <TestTree suites={listing.suites} />}

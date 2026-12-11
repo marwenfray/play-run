@@ -1,6 +1,6 @@
 import { createStore } from 'zustand/vanilla'
 import type { PlayRunApi, RunStatusEvent } from '../../../shared/ipc'
-import type { RunSettings, RunStatus } from '../../../shared/types'
+import type { RunSettings, RunStatus, RunTarget } from '../../../shared/types'
 
 export type RunState = {
   status: RunStatus | 'idle'
@@ -8,7 +8,7 @@ export type RunState = {
   error: string | null
   /** Counts starts, so the terminal knows when to clear. */
   generation: number
-  start(workspaceId: string, settings: RunSettings): Promise<void>
+  start(workspaceId: string, settings: RunSettings, targets?: RunTarget[]): Promise<void>
   cancel(): Promise<void>
   /** Re-attaches to a run that outlived a window reload. */
   restore(): Promise<void>
@@ -29,12 +29,12 @@ export function createRunStore(api: PlayRunApi) {
     error: null,
     generation: 0,
 
-    async start(workspaceId, settings) {
+    async start(workspaceId, settings, targets = []) {
       if (isActive(get())) return
       const previous = get().runId
       if (previous) finished.add(previous)
       set({ status: 'queued', runId: null, error: null, generation: get().generation + 1 })
-      const result = await api.run.start(workspaceId, settings)
+      const result = await api.run.start(workspaceId, settings, targets)
       if (result.ok) set({ runId: result.data.runId })
       else set({ status: 'error', error: result.error.message })
     },
