@@ -1,6 +1,5 @@
 import { createStore } from 'zustand/vanilla'
 import type { IpcResult, PlayRunApi } from '../../../shared/ipc'
-import { baseUrlSchema, baseUrlVarSchema } from '../../../shared/schemas'
 import {
   DEFAULT_SETTINGS,
   type Preset,
@@ -22,8 +21,6 @@ export type WorkspaceState = {
   selection: RunTarget[]
   presets: Preset[]
   selectedPresetId: string | null
-  envFiles: string[]
-  baseUrlVar: string
   error: string | null
   loading: boolean
   loadRecents(): Promise<void>
@@ -37,14 +34,12 @@ export type WorkspaceState = {
   selectPreset(id: string | null): Promise<void>
   savePreset(name: string): Promise<void>
   deletePreset(id: string): Promise<void>
-  setBaseUrlVar(name: string): Promise<void>
-  /** Re-reads env files and lists the tests again. */
+  /** Lists the tests again. */
   refresh(): Promise<void>
 }
 
-// Only these change what Playwright loads, so only these require a new listing.
-const changesListing = (a: RunSettings, b: RunSettings) =>
-  a.envFile !== b.envFile || a.baseUrl !== b.baseUrl || a.browser !== b.browser
+// Only the browser changes what Playwright loads, so only it requires a new listing.
+const changesListing = (a: RunSettings, b: RunSettings) => a.browser !== b.browser
 
 const sameSettings = (a: RunSettings, b: RunSettings) =>
   (Object.keys(DEFAULT_SETTINGS) as (keyof RunSettings)[]).every(
@@ -69,8 +64,6 @@ const fresh = {
   selection: [],
   presets: [],
   selectedPresetId: null,
-  envFiles: [],
-  baseUrlVar: 'BASE_URL',
   error: null,
   loading: false
 }
@@ -86,8 +79,7 @@ export function createWorkspaceStore(api: PlayRunApi) {
       if (!workspace?.trusted) return
       const request = ++listingRequest
       set({ loading: true, error: null })
-      const { envFile, baseUrl, browser } = settings
-      const result = await api.workspace.listTests(workspace.id, { envFile, baseUrl, browser })
+      const result = await api.workspace.listTests(workspace.id, { browser: settings.browser })
       if (request !== listingRequest) return
       if (!result.ok) {
         set({ listing: null, error: result.error.message, loading: false })
@@ -134,28 +126,21 @@ export function createWorkspaceStore(api: PlayRunApi) {
       const at = ++generation
 
       // Load first and switch in one step: a form showing defaults would let edits be
-      // overwritten, or a run start without the saved environment.
-      const [saved, envFiles] = await Promise.all([
-        api.preset.list(workspace.id),
-        api.env.listProfiles(workspace.id),
-        get().loadRecents()
-      ])
+      // overwritten, or a run start without the saved options.
+      const [saved] = await Promise.all([api.preset.list(workspace.id), get().loadRecents()])
       if (at !== generation) return
       listingRequest++
       set({ ...fresh, workspace })
 
       const settings = take<WorkspaceSettings>(saved, at)
-      const files = take(envFiles, at)
       if (settings) {
         const match = settings.presets.find((p) => sameSettings(p.settings, settings.current))
         set({
           settings: settings.current,
           presets: settings.presets,
-          baseUrlVar: settings.baseUrlVar,
           selectedPresetId: match?.id ?? null
         })
       }
-      if (files) set({ envFiles: files })
       await list()
     }
 
@@ -206,10 +191,6 @@ export function createWorkspaceStore(api: PlayRunApi) {
       clearSelection: () => set({ selection: [] }),
 
       async setSettings(patch) {
-        if (patch.baseUrl && !baseUrlSchema.safeParse(patch.baseUrl).success) {
-          set({ error: 'Enter the base URL as a full http:// or https:// address.' })
-          return
-        }
         await apply({ ...get().settings, ...patch }, null)
       },
 
@@ -243,26 +224,8 @@ export function createWorkspaceStore(api: PlayRunApi) {
         set({ presets: saved.presets, selectedPresetId: selected === id ? null : selected })
       },
 
-      async setBaseUrlVar(name) {
-        const { workspace, baseUrlVar } = get()
-        if (!workspace || name === baseUrlVar) return
-        if (!baseUrlVarSchema.safeParse(name).success) {
-          set({ error: `"${name}" cannot be used as the base URL variable.` })
-          return
-        }
-        const at = generation
-        if (!take(await api.settings.update(workspace.id, { baseUrlVar: name }), at)) return
-        set({ baseUrlVar: name, error: null })
-        if (get().settings.baseUrl) await list()
-      },
-
       async refresh() {
-        const { workspace } = get()
-        if (!workspace) return
-        const at = generation
-        const files = take(await api.env.listProfiles(workspace.id), at)
-        if (files) set({ envFiles: files })
-        await list()
+        if (get().workspace) await list()
       }
     }
   })

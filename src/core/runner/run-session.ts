@@ -4,7 +4,6 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { RunMeta } from '../../shared/report'
 import type {
-  Environment,
   OutputStream,
   RunOptions,
   RunStatus,
@@ -12,7 +11,6 @@ import type {
 } from '../../shared/types'
 import { resolvePlaywright } from '../workspace/resolve-playwright'
 import { buildTestCommand } from './build-args'
-import { buildEnvironment } from './build-environment'
 import { killTree } from './kill-tree'
 import { resolveNode } from './resolve-node'
 
@@ -25,8 +23,6 @@ export type RunInput = {
   targets?: RunTarget[]
   /** The system environment; defaults to this process's. */
   env?: NodeJS.ProcessEnv
-  environment?: Environment
-  baseUrlVar?: string
   columns?: number
 }
 
@@ -46,21 +42,11 @@ export async function startRun(input: RunInput, handlers: RunHandlers): Promise<
   handlers.onStatus('queued')
   const systemEnv = input.env ?? process.env
   const { cliPath } = await resolvePlaywright(input.workspaceRoot)
-  // Never from the env file: a project must not choose which node runs.
   const node = await resolveNode(systemEnv)
-  const baseEnv = await buildEnvironment({
-    rootPath: input.workspaceRoot,
-    environment: input.environment ?? { envFile: null, baseUrl: null },
-    baseUrlVar: input.baseUrlVar ?? 'BASE_URL',
-    systemEnv
-  })
   await mkdir(input.runDir, { recursive: true })
-  const meta: RunMeta = {
-    workspaceRoot: input.workspaceRoot,
-    envFile: input.environment?.envFile ?? null
-  }
+  const meta: RunMeta = { workspaceRoot: input.workspaceRoot }
   await writeFile(join(input.runDir, 'run.json'), JSON.stringify(meta))
-  const { args, env } = buildTestCommand({ ...input, cliPath, baseEnv })
+  const { args, env } = buildTestCommand({ ...input, cliPath, baseEnv: systemEnv })
 
   const child = spawn(node, args, {
     cwd: input.workspaceRoot,

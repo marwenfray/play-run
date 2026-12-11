@@ -1,13 +1,23 @@
-import { BROWSERS, type Browser } from '../../../../shared/types'
+import { type Browser, type Mode } from '../../../../shared/types'
 import { useWorkspace, workspaceStore } from '../../stores'
 import { checkPill, field, optionLabel, pill } from './styles'
-import { TagFilter } from './TagFilter'
 
-function parseWorkers(text: string): number | null {
-  const value = Math.trunc(Number(text))
-  return value >= 1 ? Math.min(value, 64) : null
-}
+const MODE_LABELS: [Mode, string][] = [
+  ['headless', 'Headless'],
+  ['headed', 'Headed'],
+  ['ui', 'UI Mode']
+]
 
+const BROWSER_LABELS: [Browser, string][] = [
+  ['all', 'All'],
+  ['chromium', 'Chromium'],
+  ['firefox', 'Firefox'],
+  ['webkit', 'WebKit']
+]
+
+const WORKER_CHOICES = [1, 2, 3, 4, 6, 8, 12, 16]
+
+/** The strip under the top bar: how the tests run. */
 export function RunOptionsForm() {
   const settings = useWorkspace((s) => s.settings)
   const projects = useWorkspace((s) => s.listing?.projects)
@@ -18,117 +28,86 @@ export function RunOptionsForm() {
       projects: on ? [...settings.projects, project] : settings.projects.filter((p) => p !== project)
     })
 
+  // A saved or preset value outside the list stays selectable.
+  const choices =
+    settings.workers !== null && !WORKER_CHOICES.includes(settings.workers)
+      ? [...WORKER_CHOICES, settings.workers].sort((a, b) => a - b)
+      : WORKER_CHOICES
+
   return (
-    <div className="flex flex-col gap-2.5">
-      <div className="flex flex-wrap items-end gap-x-5 gap-y-2.5">
-        <div className="flex flex-col gap-1">
-          <span className={optionLabel}>Mode</span>
-          <div className="flex gap-1" role="group" aria-label="Mode">
-            <button
-              type="button"
-              className={pill}
-              aria-pressed={!settings.headed}
-              onClick={() => void setSettings({ headed: false })}
-            >
-              Headless
-            </button>
-            <button
-              type="button"
-              className={pill}
-              aria-pressed={settings.headed}
-              onClick={() => void setSettings({ headed: true })}
-            >
-              Headed
-            </button>
-          </div>
-        </div>
-
-        {projects && projects.length > 0 && (
-          <fieldset className="flex flex-col gap-1">
-            <legend className={`${optionLabel} mb-1`} title="Leave all off to run every project">
-              Projects
-            </legend>
-            <div className="flex flex-wrap gap-1">
-              {projects.map((project) => (
-                <label key={project} className={checkPill}>
-                  <input
-                    type="checkbox"
-                    className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                    checked={settings.projects.includes(project)}
-                    onChange={(e) => toggle(project, e.target.checked)}
-                  />
-                  {project}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        )}
-
-        {projects && projects.length === 0 && (
-          <div className="flex flex-col gap-1">
-            <span className={optionLabel}>Browser</span>
-            <div className="flex gap-1" role="group" aria-label="Browser">
-              <button
-                type="button"
-                className={pill}
-                aria-pressed={settings.browser === null}
-                onClick={() => void setSettings({ browser: null })}
-              >
-                From your config
-              </button>
-              {BROWSERS.map((browser) => (
-                <button
-                  key={browser}
-                  type="button"
-                  className={pill}
-                  aria-pressed={settings.browser === browser}
-                  onClick={() => void setSettings({ browser: browser as Browser })}
-                >
-                  {browser}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <label className="flex flex-col gap-1">
-          <span className={optionLabel}>Workers</span>
-          <input
-            className={`${field} w-20`}
-            type="number"
-            min={1}
-            max={64}
-            placeholder="Auto"
-            value={settings.workers ?? ''}
-            onChange={(e) => void setSettings({ workers: parseWorkers(e.target.value) })}
-          />
-        </label>
-
-        <label className="flex min-w-44 flex-1 flex-col gap-1">
-          <span className="text-xs text-muted">Only tests matching (grep or @tag)</span>
-          <input
-            className={field}
-            type="text"
-            maxLength={500}
-            placeholder="All tests"
-            value={settings.grep ?? ''}
-            onChange={(e) => void setSettings({ grep: e.target.value || null })}
-          />
-        </label>
-
-        <label className="flex min-w-44 flex-1 flex-col gap-1">
-          <span className="text-xs text-muted">Exclude tests matching</span>
-          <input
-            className={field}
-            type="text"
-            maxLength={500}
-            placeholder="Nothing"
-            value={settings.grepInvert ?? ''}
-            onChange={(e) => void setSettings({ grepInvert: e.target.value || null })}
-          />
-        </label>
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule bg-bench px-4 py-2">
+      <div className="flex items-center gap-2" role="group" aria-label="Mode">
+        <span className={optionLabel}>Mode</span>
+        {MODE_LABELS.map(([mode, label]) => (
+          <button
+            key={mode}
+            type="button"
+            className={pill}
+            aria-pressed={settings.mode === mode}
+            title={mode === 'ui' ? "Opens Playwright's own window; the run lasts until you close it" : undefined}
+            onClick={() => void setSettings({ mode })}
+          >
+            {label}
+          </button>
+        ))}
       </div>
-      <TagFilter />
+
+      {projects && projects.length > 0 && (
+        <fieldset className="flex items-center gap-2">
+          <legend className="sr-only">Projects</legend>
+          <span className={optionLabel} title="Leave all off to run every project">
+            Projects
+          </span>
+          {projects.map((project) => (
+            <label key={project} className={checkPill}>
+              <input
+                type="checkbox"
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                checked={settings.projects.includes(project)}
+                onChange={(e) => toggle(project, e.target.checked)}
+              />
+              {project}
+            </label>
+          ))}
+        </fieldset>
+      )}
+
+      {/* Playwright rejects --browser when the config has projects. */}
+      {projects && projects.length === 0 && (
+        <div className="flex items-center gap-2" role="group" aria-label="Browser">
+          <span className={optionLabel} title="Click the chosen one again to use your config">
+            Browser
+          </span>
+          {BROWSER_LABELS.map(([browser, label]) => (
+            <button
+              key={browser}
+              type="button"
+              className={pill}
+              aria-pressed={settings.browser === browser}
+              onClick={() => void setSettings({ browser: settings.browser === browser ? null : browser })}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <label className="flex items-center gap-2">
+        <span className={optionLabel}>Workers</span>
+        <select
+          aria-label="Workers"
+          className={`${field} min-w-20`}
+          value={settings.workers ?? ''}
+          onChange={(e) => void setSettings({ workers: e.target.value ? Number(e.target.value) : null })}
+        >
+          <option value="">Auto</option>
+          {choices.map((count) => (
+            <option key={count} value={count}>
+              {count}
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
   )
 }

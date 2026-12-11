@@ -13,10 +13,9 @@ Built with Electron, TypeScript, React, Tailwind CSS and xterm.js.
 
 - **Works with your project as it is.** Finds your `playwright.config`, lists projects
   and tests, and uses the Playwright version you installed.
-- **Run options:** projects or browser, workers, headed mode, and grep or `@tag` filters.
+- **Run options:** headless, headed or Playwright's UI Mode, projects or browser, workers, and grep or `@tag` filters.
 - **Live output** with colors, and a Cancel button that stops the whole process tree.
-- **Environments and presets:** pick an `.env` file and base URL, and save the setup
-  under a name.
+- **Presets:** save the run options under a name, per project.
 - **Failure report** with errors, steps and screenshots.
 - **Optional explanations** from Anthropic, Ollama or any OpenAI-compatible server,
   with a preview of everything before it is sent.
@@ -45,7 +44,7 @@ npm run dev
 1. Select **Open folder** and choose a folder that contains a `playwright.config` file.
 2. **Trust the folder.** Listing and running tests executes its code, so only trust
    projects you would run yourself.
-3. Choose projects (or a browser), workers, filters and headed mode.
+3. In the bar under the title, choose the mode, projects (or a browser) and workers. Add filters if you want.
 4. Optionally pick tests in the list on the left (see below).
 5. Select **Run tests**, and **Cancel** to stop.
 6. When the run ends, open the **HTML Report** or **Results Summary** tab.
@@ -61,22 +60,20 @@ everything, which is also what happens when nothing is picked. The picks apply t
 run only: they are not saved, and not part of a preset. Projects, filters and tags still
 apply on top of them.
 
-### Environments and presets
+### Run options and presets
 
-- **Env file:** any `.env` or `.env.*` file in the project's top folder (except
-  `.example`, `.sample` and `.template` files). Its values override your system
-  variables.
-- **Base URL:** passed to your config as `BASE_URL` (the name can be changed). Your
-  config has to read it:
+- **Mode:** **Headless** and **Headed** run in the terminal tab. **UI Mode** opens
+  Playwright's own window, and the run lasts until you close it, so there is usually no
+  report afterwards.
+- **Browser:** **All**, **Chromium**, **Firefox** or **WebKit**, for projects whose config
+  has no `projects`. Select the chosen one again to use your config's browser. When the
+  config does have projects, they are shown instead.
+- **Workers:** how many tests run at once, or **Auto**.
+- **Presets:** save all of these, plus the filters, under a name, per project. Your last
+  options are restored when you reopen a project.
 
-  ```ts
-  export default defineConfig({
-    use: { baseURL: process.env.BASE_URL }
-  })
-  ```
-
-- **Presets:** save the whole run form under a name, per project. Your last settings
-  are restored when you reopen a project.
+The app does not set environment variables or a base URL. Whatever your config reads, such
+as a `.env` file loaded with `dotenv`, works as it does on the command line.
 
 ### Reports
 
@@ -144,9 +141,8 @@ Trusting a project gives its code the same access as running it in a terminal.
 |---|---|
 | "Node.js was not found on your PATH" | Install Node.js 22.12+ and make sure it is on your `PATH`, then restart the app. On macOS and Linux, version managers such as nvm may not be detected when the app is started from the desktop. |
 | Playwright not found | Run your project's `npm install`. |
-| Base URL has no effect | Your config must read the variable, as shown above. |
-| A new `.env` file is missing | Select **Refresh** above the test list. |
-| "Nothing was sent, because secrets could not be removed" | An env file is missing or unreadable. Restore it, or run the tests again. |
+| A new test file is missing from the list | Select **Refresh** above the test list. |
+| "Nothing was sent, because secrets could not be removed" | An `.env` file in the project folder is unreadable. Restore it, or run the tests again. |
 
 ## Development
 
@@ -180,9 +176,6 @@ flowchart LR
 | `src/main` | Window, IPC handlers, key encryption |
 | `src/preload` | The `window.playRun` API |
 | `src/renderer` | React user interface |
-
-Rules for contributors are in [CLAUDE.md](CLAUDE.md), and the design is in
-[docs/superpowers/specs](docs/superpowers/specs/2026-12-08-play-run-design.md).
 
 ## Status
 

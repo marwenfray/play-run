@@ -25,7 +25,6 @@ export const reportView = (patch: Partial<ReportView> = {}): ReportView => ({
 })
 
 export const workspaceSettings = (patch: Partial<WorkspaceSettings> = {}): WorkspaceSettings => ({
-  baseUrlVar: 'BASE_URL',
   current: DEFAULT_SETTINGS,
   presets: [],
   ...patch
@@ -36,7 +35,7 @@ export const workspace = (patch: Partial<Workspace> = {}): Workspace => ({
   configCandidates: ['/a/playwright.config.ts'], trusted: true, playwrightVersion: '1.65.0', ...patch
 })
 
-export const listing = (projects: string[]): TestListing => ({ projects, suites: [], errors: [], baseUrlStatus: null })
+export const listing = (projects: string[]): TestListing => ({ projects, suites: [], errors: [] })
 
 export const ok = <T>(data: T) => ({ ok: true as const, data })
 export const fail = (message: string) => ({
@@ -65,9 +64,6 @@ export function fakeApi() {
     },
     settings: {
       update: vi.fn<PlayRunApi['settings']['update']>(async () => ok(workspaceSettings()))
-    },
-    env: {
-      listProfiles: vi.fn<PlayRunApi['env']['listProfiles']>(async () => ok([]))
     },
     workspace: {
       pick: vi.fn<PlayRunApi['workspace']['pick']>(async () => ok(workspace())),

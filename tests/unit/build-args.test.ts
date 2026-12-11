@@ -3,14 +3,25 @@ import { describe, expect, it } from 'vitest'
 import { buildTestCommand } from '../../src/core/runner/build-args'
 import type { RunOptions } from '../../src/shared/types'
 
-const none: RunOptions = { projects: [], workers: null, headed: false, grep: null, grepInvert: null, browser: null }
+const none: RunOptions = { projects: [], workers: null, mode: 'headless', grep: null, grepInvert: null, browser: null }
 const base = { cliPath: 'cli.js', configPath: 'c.ts', runDir: 'r', baseEnv: {} }
 
 describe('buildTestCommand', () => {
+  it('adds --headed for headed mode, --ui for ui mode, and neither for headless', () => {
+    const run = (mode: RunOptions['mode']) =>
+      buildTestCommand({ ...base, options: { ...none, mode } }).args
+    expect(run('headless')).not.toContain('--headed')
+    expect(run('headless')).not.toContain('--ui')
+    expect(run('headed')).toContain('--headed')
+    expect(run('headed')).not.toContain('--ui')
+    expect(run('ui')).toContain('--ui')
+    expect(run('ui')).not.toContain('--headed')
+  })
+
   it('builds the full argument list', () => {
     const { args, env } = buildTestCommand({
       ...base,
-      options: { ...none, projects: ['chromium', 'web kit'], workers: 2, headed: true, grep: '@smoke' },
+      options: { ...none, projects: ['chromium', 'web kit'], workers: 2, mode: 'headed', grep: '@smoke' },
       columns: 120
     })
     expect(args).toEqual([

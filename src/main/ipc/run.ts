@@ -1,4 +1,4 @@
-import type { PresetStore, WorkspaceRegistry } from '../../core'
+import type { WorkspaceRegistry } from '../../core'
 import { CHANNELS } from '../../shared/ipc'
 import { noInputSchema, runCancelSchema, runStartSchema } from '../../shared/schemas'
 import type { RunManager } from '../services/run-manager'
@@ -7,12 +7,11 @@ import type { Register } from './handle'
 export function registerRunHandlers(
   register: Register,
   registry: WorkspaceRegistry,
-  runs: RunManager,
-  presets: PresetStore
+  runs: RunManager
 ): void {
   register(CHANNELS.runStart, runStartSchema, async ({ workspaceId, settings, targets }) => {
     const workspace = await registry.get(workspaceId)
-    return runs.start(workspace, settings, (await presets.get(workspace.id)).baseUrlVar, targets)
+    return runs.start(workspace, settings, targets)
   })
   register(CHANNELS.runGetActive, noInputSchema, async () => runs.getActive())
   register(CHANNELS.runCancel, runCancelSchema, async ({ runId }) => {

@@ -26,7 +26,7 @@ async function run(grep: string, options: { root?: string; env?: NodeJS.ProcessE
       configPath: join(root, 'playwright.config.ts'),
       runDir: join(tmp, 'run'),
       options: {
-        projects: ['alpha'], workers: 1, headed: false, grep, grepInvert: null, browser: null
+        projects: ['alpha'], workers: 1, mode: 'headless', grep, grepInvert: null, browser: null
       },
       env: options.env
     },
@@ -72,7 +72,7 @@ describe('startRun', () => {
     expect(output.stdout).toContain('\u001b[')
     // The report needs to know where the run happened.
     const meta = JSON.parse(await readFile(join(tmp, 'run', 'run.json'), 'utf8'))
-    expect(meta).toEqual({ workspaceRoot: fixture, envFile: null })
+    expect(meta).toEqual({ workspaceRoot: fixture })
   })
 
   it('cancels and leaves no processes', async () => {

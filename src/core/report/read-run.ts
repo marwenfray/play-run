@@ -6,7 +6,7 @@ import type { RunMeta, RunReport } from '../../shared/report'
 import { parseResults } from './parse-results'
 
 const MAX_BYTES = 50 * 1024 * 1024
-const metaSchema = z.object({ workspaceRoot: z.string(), envFile: z.string().nullable() })
+const metaSchema = z.object({ workspaceRoot: z.string() })
 
 export async function readRun(runDir: string): Promise<{ report: RunReport; meta: RunMeta }> {
   const unavailable = (message: string) => new PlayRunError('REPORT_UNAVAILABLE', message)

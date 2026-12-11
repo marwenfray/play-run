@@ -23,7 +23,7 @@ export type RunReport = {
 }
 
 /** How a run was made. Never holds env values. */
-export type RunMeta = { workspaceRoot: string; envFile: string | null }
+export type RunMeta = { workspaceRoot: string }
 
 export type Explanation = {
   summary: string

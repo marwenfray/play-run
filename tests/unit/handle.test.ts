@@ -67,14 +67,11 @@ describe('request schemas', () => {
     expect(valid({ grep: 'x'.repeat(501) })).toBe(false)
   })
 
-  it('validates environment requests', () => {
-    const target = { envFile: null, baseUrl: null, browser: null }
-    expect(listTestsSchema.safeParse({ id: 'a', target }).success).toBe(true)
+  it('validates listing and preset requests', () => {
+    expect(listTestsSchema.safeParse({ id: 'a', target: { browser: null } }).success).toBe(true)
+    expect(listTestsSchema.safeParse({ id: 'a', target: { browser: 'ie' } }).success).toBe(false)
     expect(
-      listTestsSchema.safeParse({ id: 'a', target: { ...target, baseUrl: 'file:///x' } }).success
-    ).toBe(false)
-    expect(
-      settingsUpdateSchema.safeParse({ workspaceId: 'a', patch: { baseUrlVar: 'PATH' } }).success
+      settingsUpdateSchema.safeParse({ workspaceId: 'a', patch: { current: { mode: 'x' } } }).success
     ).toBe(false)
     expect(
       presetSaveSchema.safeParse({ workspaceId: 'a', name: ' ', settings: DEFAULT_SETTINGS }).success

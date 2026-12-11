@@ -22,7 +22,6 @@ export function createRunManager(deps: {
   async function start(
     workspace: Workspace,
     settings: RunSettings,
-    baseUrlVar: string,
     targets: RunTarget[] = []
   ): Promise<{ runId: string }> {
     if (!workspace.trusted) {
@@ -43,9 +42,7 @@ export function createRunManager(deps: {
         configPath: workspace.configPath,
         runDir: join(deps.runsDir, runId),
         options: settings,
-        targets,
-        environment: { envFile: settings.envFile, baseUrl: settings.baseUrl },
-        baseUrlVar
+        targets
       },
       {
         onOutput: (stream, chunk) => deps.emit(CHANNELS.runOutput, { runId, stream, chunk }),

@@ -78,8 +78,8 @@ function registerIpc(): Stoppable[] {
       )
     )
   }
-  registerWorkspaceHandlers(register, registry, listings, presets, () => mainWindow)
-  registerRunHandlers(register, registry, runs, presets)
+  registerWorkspaceHandlers(register, registry, listings, () => mainWindow)
+  registerRunHandlers(register, registry, runs)
   registerSettingsHandlers(register, registry, presets)
   registerReportHandlers(register, reports, llmConfig)
   return [runs, listings, reports]

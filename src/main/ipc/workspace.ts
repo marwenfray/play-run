@@ -1,5 +1,5 @@
 import { dialog, type BrowserWindow } from 'electron'
-import type { PresetStore, WorkspaceRegistry } from '../../core'
+import type { WorkspaceRegistry } from '../../core'
 import { PlayRunError } from '../../shared/errors'
 import { CHANNELS } from '../../shared/ipc'
 import { idSchema, listTestsSchema, noInputSchema } from '../../shared/schemas'
@@ -10,7 +10,6 @@ export function registerWorkspaceHandlers(
   register: Register,
   registry: WorkspaceRegistry,
   listings: ListingManager,
-  presets: PresetStore,
   getWindow: () => BrowserWindow | null
 ): void {
   register(CHANNELS.workspacePick, noInputSchema, async () => {
@@ -29,13 +28,10 @@ export function registerWorkspaceHandlers(
     if (!workspace.trusted) {
       throw new PlayRunError('UNTRUSTED_WORKSPACE', 'Trust this folder before listing its tests.')
     }
-    const { browser, ...environment } = target
     return listings.list({
       workspaceRoot: workspace.rootPath,
       configPath: workspace.configPath,
-      environment,
-      baseUrlVar: (await presets.get(workspace.id)).baseUrlVar,
-      browser
+      browser: target.browser
     })
   })
 }

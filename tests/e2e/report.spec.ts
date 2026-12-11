@@ -54,7 +54,11 @@ test('explains failures only after a preview, and survives the model failing', a
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done))
   const serverUrl = `http://127.0.0.1:${(server.address() as { port: number }).port}/v1`
 
-  const app = await _electron.launch({ args: ['.', `--user-data-dir=${userData}`] })
+  // The run inherits the app's environment, which is how the test gets the secret.
+  const app = await _electron.launch({
+    args: ['.', `--user-data-dir=${userData}`],
+    env: { ...process.env, SECRET_VALUE: SECRET }
+  })
   try {
     await app.evaluate(({ dialog }, folder) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] })
@@ -70,7 +74,6 @@ test('explains failures only after a preview, and survives the model failing', a
     await page.getByRole('button', { name: 'Open folder' }).click()
     await page.getByRole('button', { name: 'Trust folder' }).click()
     await expect(page.getByText('leak.spec.ts')).toBeVisible()
-    await page.getByLabel('Env file').selectOption('.env')
     await page.getByLabel('alpha').check()
     await page.getByLabel('Only tests matching (grep or @tag)').fill('leaks')
 

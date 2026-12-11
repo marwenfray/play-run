@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import type { RunOptions, RunTarget } from '../../shared/types'
-import { setEnv } from './build-environment'
+import { setEnv } from './set-env'
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -41,7 +41,8 @@ export function buildTestCommand(input: {
     ...options.projects.map((project) => `--project=${project}`)
   ]
   if (options.workers !== null) args.push(`--workers=${options.workers}`)
-  if (options.headed) args.push('--headed')
+  if (options.mode === 'headed') args.push('--headed')
+  if (options.mode === 'ui') args.push('--ui')
   if (options.grep) args.push(`--grep=${options.grep}`)
   if (options.grepInvert) args.push(`--grep-invert=${options.grepInvert}`)
   if (options.browser && options.projects.length === 0) args.push(`--browser=${options.browser}`)

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { ReportPanel } from '../features/report/ReportPanel'
 import { ReportTabs } from '../features/report/ReportTabs'
 import { SummaryPanel } from '../features/report/SummaryPanel'
-import { EnvironmentBar } from '../features/run-config/EnvironmentBar'
+import { FilterBar } from '../features/run-config/FilterBar'
 import { RunOptionsForm } from '../features/run-config/RunOptionsForm'
 import { RunControls } from '../features/terminal/RunControls'
 import { StatusBar } from '../features/terminal/StatusBar'
@@ -48,12 +48,9 @@ export function App() {
             </pre>
           )}
           {workspace?.trusted && !showingResults && (
-            <fieldset
-              className="flex max-h-[55%] shrink-0 flex-col gap-3 overflow-auto border-b border-rule bg-panel px-4 py-3"
-              disabled={busy}
-            >
-              <EnvironmentBar />
+            <fieldset className="max-h-[55%] min-w-0 shrink-0 overflow-auto" disabled={busy}>
               <RunOptionsForm />
+              <FilterBar />
             </fieldset>
           )}
           <ReportTabs />

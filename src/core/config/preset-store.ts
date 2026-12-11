@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { z } from 'zod'
 import { PlayRunError } from '../../shared/errors'
-import { baseUrlVarSchema, runSettingsSchema } from '../../shared/schemas'
+import { runSettingsSchema } from '../../shared/schemas'
 import { DEFAULT_SETTINGS, type RunSettings, type WorkspaceSettings } from '../../shared/types'
 import { createJsonStore } from './json-store'
 
@@ -11,7 +11,6 @@ const stateSchema = z.object({
   workspaces: z.record(
     z.string(),
     z.object({
-      baseUrlVar: baseUrlVarSchema,
       current: runSettingsSchema,
       presets: z.array(z.object({ id: z.string(), name: z.string(), settings: runSettingsSchema }))
     })
@@ -20,7 +19,6 @@ const stateSchema = z.object({
 type State = z.infer<typeof stateSchema>
 
 const defaults = (): WorkspaceSettings => ({
-  baseUrlVar: 'BASE_URL',
   current: { ...DEFAULT_SETTINGS },
   presets: []
 })
@@ -51,9 +49,8 @@ export function createPresetStore(storeFile: string) {
   return {
     get: (workspaceId: string) => change(workspaceId),
 
-    update: (workspaceId: string, patch: { baseUrlVar?: string; current?: RunSettings }) =>
+    update: (workspaceId: string, patch: { current?: RunSettings }) =>
       change(workspaceId, (settings) => {
-        if (patch.baseUrlVar !== undefined) settings.baseUrlVar = patch.baseUrlVar
         if (patch.current !== undefined) settings.current = patch.current
       }),
 

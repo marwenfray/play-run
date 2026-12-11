@@ -3,7 +3,6 @@ import type { ErrorCode } from './errors'
 import type { LlmPreview, ReportView } from './report'
 import type {
   Browser,
-  Environment,
   LlmConfigView,
   LlmSettings,
   OutputStream,
@@ -29,7 +28,6 @@ export const CHANNELS = {
   presetSave: 'preset:save',
   presetDelete: 'preset:delete',
   settingsUpdate: 'settings:update',
-  envListProfiles: 'env:listProfiles',
   runOutput: 'run:output',
   runStatus: 'run:status',
   reportGet: 'report:get',
@@ -60,8 +58,8 @@ export type LlmProgressEvent = {
 
 export type ActiveRun = { runId: string; status: RunStatus }
 
-export type ListTarget = Environment & { browser: Browser | null }
-export type SettingsPatch = { baseUrlVar?: string; current?: RunSettings }
+export type ListTarget = { browser: Browser | null }
+export type SettingsPatch = { current?: RunSettings }
 
 export interface PlayRunApi {
   report: {
@@ -89,9 +87,6 @@ export interface PlayRunApi {
   }
   settings: {
     update(workspaceId: string, patch: SettingsPatch): Promise<IpcResult<WorkspaceSettings>>
-  }
-  env: {
-    listProfiles(workspaceId: string): Promise<IpcResult<string[]>>
   }
   workspace: {
     pick(): Promise<IpcResult<Workspace | null>>

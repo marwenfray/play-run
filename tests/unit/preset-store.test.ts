@@ -4,12 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createPresetStore } from '../../src/core/config/preset-store'
-import {
-  baseUrlSchema,
-  baseUrlVarSchema,
-  presetNameSchema,
-  runSettingsSchema
-} from '../../src/shared/schemas'
+import { presetNameSchema, runSettingsSchema } from '../../src/shared/schemas'
 import { DEFAULT_SETTINGS, type RunSettings } from '../../src/shared/types'
 
 let tmp: string
@@ -22,12 +17,11 @@ afterEach(async () => {
   await rm(tmp, { recursive: true, force: true })
 })
 
-const staging: RunSettings = { ...DEFAULT_SETTINGS, baseUrl: 'http://staging.test' }
+const staging: RunSettings = { ...DEFAULT_SETTINGS, mode: 'headed', workers: 4 }
 
 describe('preset store', () => {
-  it('starts with BASE_URL, default settings and no presets', async () => {
+  it('starts with default settings and no presets', async () => {
     expect(await createPresetStore(file).get('w')).toEqual({
-      baseUrlVar: 'BASE_URL',
       current: DEFAULT_SETTINGS,
       presets: []
     })
@@ -36,10 +30,9 @@ describe('preset store', () => {
   it('persists across instances and keeps workspaces apart', async () => {
     const first = createPresetStore(file)
     await first.save('w', 'staging', staging)
-    await first.update('w', { baseUrlVar: 'APP_URL', current: staging })
+    await first.update('w', { current: staging })
     const second = createPresetStore(file)
     expect(await second.get('w')).toMatchObject({
-      baseUrlVar: 'APP_URL',
       current: staging,
       presets: [{ name: 'staging', settings: staging }]
     })
@@ -74,6 +67,15 @@ describe('preset store', () => {
     expect((await store.get('w')).presets).toHaveLength(3)
   })
 
+  it('reads a file saved by an earlier version', async () => {
+    const old = { projects: [], workers: null, headed: true, grep: null, grepInvert: null, browser: null, envFile: null, baseUrl: 'http://x.test' }
+    await writeFile(file, JSON.stringify({ workspaces: { w: { baseUrlVar: 'BASE_URL', current: old, presets: [{ id: '1', name: 'old', settings: old }] } } }))
+    const saved = await createPresetStore(file).get('w')
+    expect(saved.current.mode).toBe('headed')
+    expect(saved.presets).toMatchObject([{ name: 'old', settings: { mode: 'headed' } }])
+    expect(saved).not.toHaveProperty('baseUrlVar')
+  })
+
   it('recovers from a corrupt or hand-edited file', async () => {
     for (const text of ['{oops', '{"workspaces":{"w":{"presets":5}}}']) {
       await writeFile(file, text)
@@ -87,27 +89,24 @@ describe('setting schemas', () => {
   const ok = (schema: { safeParse(v: unknown): { success: boolean } }, value: unknown) =>
     schema.safeParse(value).success
 
-  it('accepts only http and https base URLs', () => {
-    expect(ok(baseUrlSchema, 'http://localhost:3000')).toBe(true)
-    expect(ok(baseUrlSchema, 'https://app.test/path')).toBe(true)
-    for (const bad of ['file:///x', 'javascript:alert(1)', 'localhost:3000', `http://${'a'.repeat(2000)}`]) {
-      expect(ok(baseUrlSchema, bad), bad).toBe(false)
-    }
+  it('refuses unknown modes and browsers', () => {
+    expect(ok(runSettingsSchema, { ...DEFAULT_SETTINGS, mode: 'ui' })).toBe(true)
+    expect(ok(runSettingsSchema, { ...DEFAULT_SETTINGS, mode: 'debug' })).toBe(false)
+    expect(ok(runSettingsSchema, { ...DEFAULT_SETTINGS, browser: 'all' })).toBe(true)
+    expect(ok(runSettingsSchema, { ...DEFAULT_SETTINGS, browser: 'ie' })).toBe(false)
   })
 
-  it('refuses variable names that would break the run', () => {
-    expect(ok(baseUrlVarSchema, 'APP_URL')).toBe(true)
-    for (const bad of ['PATH', 'node_options', 'PW_X', 'playwright_y', '1A', 'A-B', '']) {
-      expect(ok(baseUrlVarSchema, bad), bad).toBe(false)
-    }
-  })
-
-  it('refuses env file paths and bad preset names', () => {
-    expect(ok(runSettingsSchema, { ...DEFAULT_SETTINGS, envFile: '.env.qa' })).toBe(true)
-    expect(ok(runSettingsSchema, { ...DEFAULT_SETTINGS, envFile: '../.env' })).toBe(false)
-    expect(ok(runSettingsSchema, { ...DEFAULT_SETTINGS, envFile: 'a\\.env' })).toBe(false)
+  it('refuses bad preset names', () => {
     expect(ok(presetNameSchema, 'staging')).toBe(true)
     expect(ok(presetNameSchema, '   ')).toBe(false)
     expect(ok(presetNameSchema, 'x'.repeat(61))).toBe(false)
+  })
+
+  it('upgrades settings saved before modes existed', () => {
+    const old = { projects: ['a'], workers: 2, headed: true, grep: null, grepInvert: null, browser: null, envFile: '.env', baseUrl: 'http://x.test' }
+    expect(runSettingsSchema.parse(old)).toEqual({
+      projects: ['a'], workers: 2, mode: 'headed', grep: null, grepInvert: null, browser: null
+    })
+    expect(runSettingsSchema.parse({ ...old, headed: false }).mode).toBe('headless')
   })
 })

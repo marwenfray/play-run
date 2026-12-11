@@ -6,12 +6,18 @@ import { fail, fakeApi, listing, ok, workspace, workspaceSettings } from './fake
 const staging: Preset = {
   id: 'p1',
   name: 'staging',
-  settings: { ...DEFAULT_SETTINGS, envFile: '.env.staging', baseUrl: 'http://staging.test' }
+  settings: { ...DEFAULT_SETTINGS, mode: 'headed', workers: 2 }
 }
 const local: Preset = {
   id: 'p2',
   name: 'local',
-  settings: { ...DEFAULT_SETTINGS, baseUrl: 'http://localhost:3000' }
+  settings: { ...DEFAULT_SETTINGS, mode: 'ui' }
+}
+// Its browser differs from the default, so choosing it lists the tests again.
+const webkit: Preset = {
+  id: 'p3',
+  name: 'webkit',
+  settings: { ...DEFAULT_SETTINGS, browser: 'webkit' }
 }
 const tick = () => new Promise((done) => setImmediate(done))
 
@@ -91,27 +97,25 @@ describe('workspace store', () => {
     })
   })
 
-  it('applies a preset, saves it as current and re-lists with its environment', async () => {
-    const { api, state } = await opened({ presets: [staging] })
-    await state().selectPreset('p1')
-    expect(state().settings).toEqual(staging.settings)
-    expect(api.settings.update).toHaveBeenLastCalledWith('a', { current: staging.settings })
-    expect(api.workspace.listTests).toHaveBeenCalledWith('a', {
-      envFile: '.env.staging',
-      baseUrl: 'http://staging.test',
-      browser: null
-    })
+  it('applies a preset, saves it as current and re-lists with its browser', async () => {
+    const { api, state } = await opened({ presets: [webkit] })
+    // A config without projects keeps the browser choice.
+    api.workspace.listTests.mockResolvedValue(ok(listing([])))
+    await state().selectPreset('p3')
+    expect(state().settings).toEqual(webkit.settings)
+    expect(api.settings.update).toHaveBeenLastCalledWith('a', { current: webkit.settings })
+    expect(api.workspace.listTests).toHaveBeenCalledWith('a', { browser: 'webkit' })
   })
 
   it('shows only the latest selection when presets change quickly', async () => {
-    const { api, state } = await opened({ presets: [staging, local] })
+    const { api, state } = await opened({ presets: [webkit, local] })
     let release!: () => void
     api.workspace.listTests
       .mockImplementationOnce(
         () => new Promise((done) => (release = () => done(ok(listing(['stale'])))))
       )
       .mockResolvedValueOnce(ok(listing(['fresh'])))
-    const first = state().selectPreset('p1')
+    const first = state().selectPreset('p3')
     await tick()
     await state().selectPreset('p2')
     release()
@@ -120,12 +124,15 @@ describe('workspace store', () => {
     expect(state().loading).toBe(false)
   })
 
-  it('re-lists only when env file, base URL or browser changed', async () => {
+  it('re-lists only when the browser changed', async () => {
     const { api, state } = await opened()
-    await state().setSettings({ workers: 2, grep: 'x', headed: true })
+    // A config without projects keeps the browser choice.
+    api.workspace.listTests.mockResolvedValue(ok(listing([])))
+    await state().setSettings({ workers: 2, grep: 'x', mode: 'headed' })
     expect(api.workspace.listTests).not.toHaveBeenCalled()
-    await state().setSettings({ envFile: '.env' })
-    await state().setSettings({ baseUrl: 'http://x.test' })
+    await state().setSettings({ browser: 'webkit' })
+    expect(api.workspace.listTests).toHaveBeenCalledTimes(1)
+    await state().setSettings({ browser: null })
     expect(api.workspace.listTests).toHaveBeenCalledTimes(2)
   })
 
@@ -134,23 +141,6 @@ describe('workspace store', () => {
     await state().selectPreset('p1')
     await state().setSettings({ workers: 3 })
     expect(state().selectedPresetId).toBeNull()
-  })
-
-  it('refuses a base URL that is not http or https', async () => {
-    const { api, state } = await opened()
-    await state().setSettings({ baseUrl: 'localhost:3000' })
-    expect(state().settings.baseUrl).toBeNull()
-    expect(state().error).toContain('http')
-    expect(api.settings.update).not.toHaveBeenCalled()
-  })
-
-  it('keeps a missing env file selected and shows why listing failed', async () => {
-    const { api, state } = await opened({ presets: [staging] })
-    api.workspace.listTests.mockResolvedValueOnce(fail('The env file ".env.staging" was not found.'))
-    await state().selectPreset('p1')
-    expect(state().settings.envFile).toBe('.env.staging')
-    expect(state().listing).toBeNull()
-    expect(state().error).toContain('.env.staging')
   })
 
   it('drops a browser when the config has projects, and projects that no longer exist', async () => {
@@ -169,21 +159,9 @@ describe('workspace store', () => {
     expect(state()).toMatchObject({ presets: [], selectedPresetId: null })
   })
 
-  it('re-lists after the base URL variable changes, and rejects a reserved name', async () => {
-    const { api, state } = await opened({ current: local.settings })
-    await state().setBaseUrlVar('PATH')
-    expect(state().baseUrlVar).toBe('BASE_URL')
-    expect(api.workspace.listTests).not.toHaveBeenCalled()
-    await state().setBaseUrlVar('APP_URL')
-    expect(state().baseUrlVar).toBe('APP_URL')
-    expect(api.workspace.listTests).toHaveBeenCalledOnce()
-  })
-
-  it('refresh re-reads env files and re-lists', async () => {
+  it('refresh lists the tests again', async () => {
     const { api, state } = await opened()
-    api.env.listProfiles.mockResolvedValueOnce(ok(['.env.new']))
     await state().refresh()
-    expect(state().envFiles).toEqual(['.env.new'])
     expect(api.workspace.listTests).toHaveBeenCalledOnce()
   })
 

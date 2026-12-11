@@ -3,11 +3,10 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { PlayRunError } from '../../shared/errors'
-import type { Browser, Environment, TestListing } from '../../shared/types'
-import { buildEnvironment, setEnv } from '../runner/build-environment'
+import type { Browser, TestListing } from '../../shared/types'
+import { setEnv } from '../runner/set-env'
 import { killTree } from '../runner/kill-tree'
 import { resolveNode } from '../runner/resolve-node'
-import { baseUrlStatus } from './base-url-status'
 import { parseListing } from './parse-listing'
 import { resolvePlaywright } from './resolve-playwright'
 
@@ -17,8 +16,6 @@ export type ListInput = {
   workspaceRoot: string
   configPath: string
   env?: NodeJS.ProcessEnv
-  environment?: Environment
-  baseUrlVar?: string
   browser?: Browser | null
   timeoutMs?: number
   signal?: AbortSignal
@@ -27,15 +24,9 @@ export type ListInput = {
 export async function listTests(input: ListInput): Promise<TestListing> {
   const { workspaceRoot, configPath, timeoutMs = 60_000, signal } = input
   const systemEnv = input.env ?? process.env
-  const environment = input.environment ?? { envFile: null, baseUrl: null }
   const { cliPath } = await resolvePlaywright(workspaceRoot)
   const node = await resolveNode(systemEnv)
-  const env = await buildEnvironment({
-    rootPath: workspaceRoot,
-    environment,
-    baseUrlVar: input.baseUrlVar ?? 'BASE_URL',
-    systemEnv
-  })
+  const env: NodeJS.ProcessEnv = { ...systemEnv }
 
   // A file, because anything the config logs would corrupt stdout.
   const dir = await mkdtemp(join(tmpdir(), 'playrun-listing-'))
@@ -100,10 +91,7 @@ export async function listTests(input: ListInput): Promise<TestListing> {
       }
       throw new PlayRunError('LIST_FAILED', stderr.trim() || 'Playwright produced no test list.')
     }
-    const report: unknown = JSON.parse(json)
-    const listing = parseListing(report)
-    if (environment.baseUrl) listing.baseUrlStatus = baseUrlStatus(report, environment.baseUrl)
-    return listing
+    return parseListing(JSON.parse(json))
   } finally {
     await rm(dir, { recursive: true, force: true })
   }

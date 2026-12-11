@@ -75,7 +75,7 @@ describe('readRun', () => {
   afterEach(async () => {
     await rm(dir, { recursive: true, force: true })
   })
-  const meta = { workspaceRoot: 'C:\\proj', envFile: null }
+  const meta = { workspaceRoot: 'C:\\proj' }
   const unavailable = { code: 'REPORT_UNAVAILABLE' }
 
   it('returns the report and how the run was made', async () => {

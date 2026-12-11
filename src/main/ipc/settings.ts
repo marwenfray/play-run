@@ -1,4 +1,4 @@
-import { listEnvProfiles, type PresetStore, type WorkspaceRegistry } from '../../core'
+import type { PresetStore, WorkspaceRegistry } from '../../core'
 import { CHANNELS } from '../../shared/ipc'
 import {
   presetDeleteSchema,
@@ -27,8 +27,5 @@ export function registerSettingsHandlers(
   )
   register(CHANNELS.settingsUpdate, settingsUpdateSchema, async ({ workspaceId, patch }) =>
     presets.update(await known(workspaceId), patch)
-  )
-  register(CHANNELS.envListProfiles, workspaceIdSchema, async ({ workspaceId }) =>
-    listEnvProfiles((await registry.get(workspaceId)).rootPath)
   )
 }

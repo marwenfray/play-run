@@ -12,20 +12,20 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true })
 })
 
-const collect = (envFile: string | null = null, systemEnv: NodeJS.ProcessEnv = {}) =>
-  collectSecretValues({ meta: { workspaceRoot: root, envFile }, systemEnv })
+const collect = (systemEnv: NodeJS.ProcessEnv = {}) =>
+  collectSecretValues({ meta: { workspaceRoot: root }, systemEnv })
 const redactor = (secretValues: string[] = []) =>
   createRedactor({ workspaceRoot: 'C:\\work\\shop', homeDir: 'C:\\Users\\sam', secretValues })
 
 describe('collectSecretValues', () => {
-  it('replaces env values from every profile, including one not used by the run', async () => {
+  it('replaces env values from every env file in the project', async () => {
     await writeFile(join(root, '.env'), 'A=from-default\n')
     await writeFile(join(root, '.env.prod'), 'B=from-prod\n')
-    expect((await collect('.env')).sort()).toEqual(['from-default', 'from-prod'])
+    expect((await collect()).sort()).toEqual(['from-default', 'from-prod'])
   })
 
   it('replaces secret-looking system variables but keeps ordinary ones', async () => {
-    const values = await collect(null, {
+    const values = await collect({
       GITHUB_TOKEN: 'tok-value', DB_PASSWORD: 'pw-value', MY_APIKEY: 'key-value',
       SESSION_COOKIE: 'cookie-value', HOME: '/home/sam', LANG: 'en_US'
     })
@@ -35,13 +35,6 @@ describe('collectSecretValues', () => {
   it('leaves short and boolean values alone', async () => {
     await writeFile(join(root, '.env'), 'A=abc\nB=true\nC=false\nD=null\nE=undefined\nF=abcd\n')
     expect(await collect()).toEqual(['abcd'])
-  })
-
-  it('refuses when the env file of the run is gone', async () => {
-    await expect(collect('.env.qa')).rejects.toMatchObject({
-      code: 'REDACTION_UNAVAILABLE',
-      message: expect.stringContaining('.env.qa')
-    })
   })
 
   it('refuses when a profile cannot be read, without quoting it', async () => {

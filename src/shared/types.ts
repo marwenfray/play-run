@@ -18,10 +18,14 @@ export type RecentWorkspace = {
 export const BROWSERS = ['chromium', 'firefox', 'webkit', 'all'] as const
 export type Browser = (typeof BROWSERS)[number]
 
+export const MODES = ['headless', 'headed', 'ui'] as const
+/** Headless and headed run in the terminal; ui opens Playwright's own window. */
+export type Mode = (typeof MODES)[number]
+
 export type RunOptions = {
   projects: string[]
   workers: number | null
-  headed: boolean
+  mode: Mode
   grep: string | null
   grepInvert: string | null
   /** Only for configs without projects; Playwright rejects it otherwise. */
@@ -31,26 +35,19 @@ export type RunOptions = {
 /** One thing picked in the test tree: a whole file, or a single test at a line of it. */
 export type RunTarget = { file: string; line: number | null }
 
-/** Where tests point. `envFile` is a file name in the workspace root, never a path. */
-export type Environment = { envFile: string | null; baseUrl: string | null }
-
-export type RunSettings = RunOptions & Environment
+export type RunSettings = RunOptions
 
 export const DEFAULT_SETTINGS: RunSettings = {
   projects: [],
   workers: null,
-  headed: false,
+  mode: 'headless',
   grep: null,
   grepInvert: null,
-  browser: null,
-  envFile: null,
-  baseUrl: null
+  browser: null
 }
 
 export type Preset = { id: string; name: string; settings: RunSettings }
-export type WorkspaceSettings = { baseUrlVar: string; current: RunSettings; presets: Preset[] }
-
-export type BaseUrlStatus = 'applied' | 'partial' | 'ignored' | 'unknown'
+export type WorkspaceSettings = { current: RunSettings; presets: Preset[] }
 
 export type RunStatus = 'queued' | 'running' | 'passed' | 'failed' | 'cancelled' | 'error'
 
@@ -73,6 +70,4 @@ export type TestListing = {
   projects: string[]
   suites: SuiteNode[]
   errors: string[]
-  /** Null when no base URL was set. */
-  baseUrlStatus: BaseUrlStatus | null
 }

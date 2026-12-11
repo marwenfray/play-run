@@ -11,3 +11,6 @@ playwright-report/
 !.env.example
 .claude/settings.local.json
 !tests/fixtures/sample-pw-project/.env.staging
+
+# Local instructions for the coding assistant
+CLAUDE.md

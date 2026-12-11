@@ -27,10 +27,6 @@ const api: PlayRunApi = {
     update: (workspaceId, patch) =>
       ipcRenderer.invoke(CHANNELS.settingsUpdate, { workspaceId, patch })
   },
-  env: {
-    listProfiles: (workspaceId) =>
-      ipcRenderer.invoke(CHANNELS.envListProfiles, { workspaceId })
-  },
   report: {
     get: (runId) => ipcRenderer.invoke(CHANNELS.reportGet, { runId }),
     openNative: (runId) => ipcRenderer.invoke(CHANNELS.reportOpenNative, { runId })

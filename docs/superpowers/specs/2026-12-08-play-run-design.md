@@ -12,7 +12,7 @@ without refactoring.
 ## Goals
 
 - Open a local project, detect its Playwright config, list projects and suites.
-- Configure runs: base URL, `.env` profile, browser, workers, headed, grep/tags.
+- Configure runs: mode (headless, headed, UI Mode), browser, workers, grep/tags.
 - Stream colored output live; show status; cancel the whole process tree reliably.
 - Persist recent workspaces and environment presets under Electron `userData`.
 - Show an HTML report with plain-language failure explanations and suggested fixes.
@@ -45,7 +45,6 @@ without refactoring.
 | Build tool | `electron-vite` + `electron-builder` | Electron Forge: more setup for the same three targets |
 | Process | `child_process` with forced color | `node-pty`: merges stdout/stderr and needs native binaries |
 | Report | Own HTML generated from JSON results, linking to the native report | Patching Playwright's compiled report: breaks on upgrades |
-| Base URL | Environment variable (default name `BASE_URL`) that the config reads | Wrapper config: writes into the project, path edge cases |
 
 ## Architecture
 
@@ -78,7 +77,6 @@ src/renderer/  React UI                                 -> shared
 - A window reload keeps control of the run but not its earlier output.
 - macOS/Linux: Node installed by a version manager may not be found when the app is
   launched from the desktop. To be fixed and tested on those platforms.
-- The base URL variable only has an effect if the config reads it; the app warns.
 - Redaction before an LLM call is pattern-based: it can miss secrets, keeps values
   under 4 characters, and does not know values changed after the run.
 - Only the latest run's report can be opened in the app.
@@ -137,21 +135,20 @@ Approved on 2026-12-08 with the Milestone 3 plan:
 
 Approved on 2026-12-08 with the Milestone 2 plan.
 
-- A **preset** is the whole run form under a name: env file, base URL, projects or
-  browser, workers, headed, grep and grep-invert. Presets belong to one workspace.
+- A **preset** is the whole run form under a name: mode, projects or browser,
+  workers, grep and grep-invert. Presets belong to one workspace.
 - The last used form is restored when a workspace is reopened.
-- **Env profiles** are the `.env` and `.env.*` files in the workspace root. Only their
-  names reach the renderer. Later wins: system environment, env file, base URL field,
-  then Play Run's own reporter variables.
-- The env file and base URL apply to listing as well as running.
-- The base URL variable name is set per workspace (default `BASE_URL`). Listing
-  reports whether projects actually picked the value up.
+- **Mode** is headless, headed (`--headed`) or UI Mode (`--ui`). Settings saved before modes
+  existed are read with `headed` turned into a mode, and their env file and base URL
+  dropped.
+- The app no longer sets a base URL or loads an env file for the run. The project's own
+  config does that. Redaction still reads every `.env` file in the project.
 - `--browser` is offered only when the config has no projects; Playwright rejects it
   otherwise (checked on 1.65).
-- Env files are parsed with Node's `util.parseEnv`, so `dotenv` is not needed.
+- `.env` files are read (for redaction only) with Node's `util.parseEnv`.
 
-IPC: `preset:list`, `preset:save`, `preset:delete`, `env:listProfiles`,
-`settings:update`; `workspace:listTests` also takes the environment.
+IPC: `preset:list`, `preset:save`, `preset:delete`,
+`settings:update`; `workspace:listTests` takes the browser.
 
 ## Milestones
 

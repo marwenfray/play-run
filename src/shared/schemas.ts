@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { BROWSERS } from './types'
+import { BROWSERS, MODES } from './types'
 
 const id = z.string().min(1).max(64)
 
@@ -9,32 +9,22 @@ export const idSchema = z.object({ id })
 export const runOptionsSchema = z.object({
   projects: z.array(z.string().max(200)).max(50),
   workers: z.number().int().min(1).max(64).nullable(),
-  headed: z.boolean(),
+  mode: z.enum(MODES),
   grep: z.string().max(500).nullable(),
   grepInvert: z.string().max(500).nullable(),
   browser: z.enum(BROWSERS).nullable()
 })
 
-export const envFileSchema = z
-  .string()
-  .max(200)
-  .regex(/^[^/\\]+$/)
-export const baseUrlSchema = z.url({ protocol: /^https?$/ }).max(2000)
-
-// Names that would change how the test process itself starts or reports.
-const RESERVED_VAR = /^(PATH$|NODE_OPTIONS$|PLAYWRIGHT_|PW_)/i
-export const baseUrlVarSchema = z
-  .string()
-  .regex(/^[A-Za-z_][A-Za-z0-9_]{0,63}$/)
-  .refine((name) => !RESERVED_VAR.test(name))
-
 export const presetNameSchema = z.string().trim().min(1).max(60)
 
-export const environmentSchema = z.object({
-  envFile: envFileSchema.nullable(),
-  baseUrl: baseUrlSchema.nullable()
-})
-export const runSettingsSchema = runOptionsSchema.extend(environmentSchema.shape)
+// Settings saved by earlier versions had a headed flag, an env file and a base URL. The
+// extra fields are dropped by the object schema; the flag becomes a mode.
+const upgradeSettings = (value: unknown): unknown => {
+  if (typeof value !== 'object' || value === null || 'mode' in value) return value
+  const { headed, ...rest } = value as Record<string, unknown>
+  return { ...rest, mode: headed === true ? 'headed' : 'headless' }
+}
+export const runSettingsSchema = z.preprocess(upgradeSettings, runOptionsSchema)
 
 export const runTargetSchema = z.object({
   file: z.string().min(1).max(500),
@@ -48,7 +38,7 @@ export const runStartSchema = z.object({
 })
 export const listTestsSchema = z.object({
   id,
-  target: environmentSchema.extend({ browser: z.enum(BROWSERS).nullable() })
+  target: z.object({ browser: z.enum(BROWSERS).nullable() })
 })
 export const workspaceIdSchema = z.object({ workspaceId: id })
 export const presetSaveSchema = z.object({
@@ -60,7 +50,6 @@ export const presetDeleteSchema = z.object({ workspaceId: id, presetId: id })
 export const settingsUpdateSchema = z.object({
   workspaceId: id,
   patch: z.object({
-    baseUrlVar: baseUrlVarSchema.optional(),
     current: runSettingsSchema.optional()
   })
 })

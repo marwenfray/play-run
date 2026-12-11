@@ -34,7 +34,7 @@ const flush = () => new Promise((done) => setImmediate(done))
 describe('run manager', () => {
   it('forwards output and statuses tagged with the run id', async () => {
     const { manager, events, finish, handlers } = setup()
-    const { runId } = await manager.start(workspace, options, 'BASE_URL')
+    const { runId } = await manager.start(workspace, options)
     handlers().onOutput('stdout', 'hi')
     finish({ status: 'passed', exitCode: 0 })
     await flush()
@@ -49,17 +49,17 @@ describe('run manager', () => {
   it('hands the picked tests to the runner, and none when nothing is picked', async () => {
     const picked = [{ file: 'a.spec.ts', line: 3 }]
     const first = setup()
-    await first.manager.start(workspace, options, 'BASE_URL', picked)
+    await first.manager.start(workspace, options, picked)
     expect(first.startRun.mock.calls[0][0]).toMatchObject({ targets: picked })
 
     const second = setup()
-    await second.manager.start(workspace, options, 'BASE_URL')
+    await second.manager.start(workspace, options)
     expect(second.startRun.mock.calls[0][0]).toMatchObject({ targets: [] })
   })
 
   it('refuses to run an untrusted workspace', async () => {
     const { manager, startRun } = setup()
-    await expect(manager.start({ ...workspace, trusted: false }, options, 'BASE_URL')).rejects.toMatchObject({
+    await expect(manager.start({ ...workspace, trusted: false }, options)).rejects.toMatchObject({
       code: 'UNTRUSTED_WORKSPACE'
     })
     expect(startRun).not.toHaveBeenCalled()
@@ -67,24 +67,24 @@ describe('run manager', () => {
 
   it('allows only one run at a time, then allows the next', async () => {
     const { manager, finish } = setup()
-    const first = manager.start(workspace, options, 'BASE_URL')
-    await expect(manager.start(workspace, options, 'BASE_URL')).rejects.toMatchObject({ code: 'RUN_IN_PROGRESS' })
+    const first = manager.start(workspace, options)
+    await expect(manager.start(workspace, options)).rejects.toMatchObject({ code: 'RUN_IN_PROGRESS' })
     await first
     finish({ status: 'passed', exitCode: 0 })
     await flush()
-    await expect(manager.start(workspace, options, 'BASE_URL')).resolves.toBeDefined()
+    await expect(manager.start(workspace, options)).resolves.toBeDefined()
   })
 
   it('frees the slot when a run fails to start', async () => {
     const { manager, startRun } = setup()
     startRun.mockRejectedValueOnce(new Error('no node'))
-    await expect(manager.start(workspace, options, 'BASE_URL')).rejects.toThrow('no node')
-    await expect(manager.start(workspace, options, 'BASE_URL')).resolves.toBeDefined()
+    await expect(manager.start(workspace, options)).rejects.toThrow('no node')
+    await expect(manager.start(workspace, options)).resolves.toBeDefined()
   })
 
   it('cancelAll cancels a run that is still starting and resolves', async () => {
     const { manager, cancel } = setup()
-    const starting = manager.start(workspace, options, 'BASE_URL')
+    const starting = manager.start(workspace, options)
     await manager.cancelAll()
     expect(cancel).toHaveBeenCalledOnce()
     await starting
@@ -94,26 +94,23 @@ describe('run manager', () => {
   it('reports the active run until it finishes', async () => {
     const { manager, finish } = setup()
     expect(manager.getActive()).toBeNull()
-    const { runId } = await manager.start(workspace, options, 'BASE_URL')
+    const { runId } = await manager.start(workspace, options)
     expect(manager.getActive()).toEqual({ runId, status: 'running' })
     finish({ status: 'passed', exitCode: 0 })
     await flush()
     expect(manager.getActive()).toBeNull()
   })
 
-  it('passes the environment and variable name to the run', async () => {
+  it('passes the options to the run', async () => {
     const { manager, startRun } = setup()
-    const settings = { ...options, envFile: '.env.qa', baseUrl: 'http://qa.test' }
-    await manager.start(workspace, settings, 'APP_URL')
-    expect(startRun.mock.calls[0]?.[0]).toMatchObject({
-      environment: { envFile: '.env.qa', baseUrl: 'http://qa.test' },
-      baseUrlVar: 'APP_URL'
-    })
+    const settings = { ...options, mode: 'ui' as const, workers: 2 }
+    await manager.start(workspace, settings)
+    expect(startRun.mock.calls[0]?.[0]).toMatchObject({ options: settings })
   })
 
   it('ignores a cancel for another run', async () => {
     const { manager, cancel } = setup()
-    await manager.start(workspace, options, 'BASE_URL')
+    await manager.start(workspace, options)
     await manager.cancel('old-id')
     expect(cancel).not.toHaveBeenCalled()
   })

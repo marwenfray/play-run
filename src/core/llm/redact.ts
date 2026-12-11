@@ -14,7 +14,7 @@ export async function collectSecretValues(input: {
   meta: RunMeta
   systemEnv: NodeJS.ProcessEnv
 }): Promise<string[]> {
-  const { workspaceRoot, envFile } = input.meta
+  const { workspaceRoot } = input.meta
   const unavailable = (reason: string) =>
     new PlayRunError(
       'REDACTION_UNAVAILABLE',
@@ -24,9 +24,6 @@ export async function collectSecretValues(input: {
   const values = new Set<string>()
   try {
     const profiles = await listEnvProfiles(workspaceRoot)
-    if (envFile && !profiles.includes(envFile)) {
-      throw unavailable(`the env file "${envFile}" used by this run is gone.`)
-    }
     for (const name of profiles) {
       Object.values(await readEnvProfile(workspaceRoot, name)).forEach((value) => values.add(value))
     }
