@@ -1,0 +1,14 @@
+{
+  "name": "booking-com-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright tests against booking.com, for trying out Play Run",
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:edge": "playwright test --project=edge"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

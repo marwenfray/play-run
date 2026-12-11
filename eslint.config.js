@@ -22,7 +22,7 @@ const boundary = (files, ...regexes) => ({
 })
 
 export default tseslint.config(
-  { ignores: ['out/', 'dist/', 'release/', 'node_modules/', '.superpowers/', 'tests/fixtures/'] },
+  { ignores: ['out/', 'dist/', 'release/', 'node_modules/', '.superpowers/', 'tests/fixtures/', 'sandbox/'] },
   ...tseslint.configs.recommended,
   boundary(['src/core/**'], electron, react, folder('main', 'preload', 'renderer')),
   boundary(['src/shared/**'], electron, react, node, folder('core', 'main', 'preload', 'renderer')),
