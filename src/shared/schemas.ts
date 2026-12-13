@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { presetById } from './model-presets'
 import { BROWSERS, MODES } from './types'
 
 const id = z.string().min(1).max(64)
@@ -68,29 +69,47 @@ function isLlmServerUrl(value: string): boolean {
   return url.protocol === 'https:' || (url.protocol === 'http:' && LOOPBACK.has(url.hostname))
 }
 
-export const llmSettingsSchema = z
+const connectionFields = {
+  provider: z.enum(['anthropic', 'openai']),
+  model: z.string().trim().min(1).max(100),
+  baseUrl: z.string().max(2000).refine(isLlmServerUrl).nullable()
+}
+const connectionIsConsistent = (s: { provider: string; baseUrl: string | null }) =>
+  (s.provider === 'openai') === (s.baseUrl !== null)
+
+export const llmSettingsSchema = z.object(connectionFields).refine(connectionIsConsistent)
+
+export const modelInputSchema = z
   .object({
-    enabled: z.boolean(),
-    provider: z.enum(['anthropic', 'openai']),
-    model: z.string().trim().min(1).max(100),
-    baseUrl: z.string().max(2000).refine(isLlmServerUrl).nullable()
+    ...connectionFields,
+    id: z.uuid().nullable(),
+    name: z.string().trim().min(1).max(60),
+    preset: z.string().refine((value) => presetById(value) !== undefined)
   })
-  .refine((s) => (s.provider === 'openai') === (s.baseUrl !== null))
+  .refine(connectionIsConsistent)
+
+// Printable characters only, as it goes into a request header.
+export const apiKeySchema = z
+  .string()
+  .trim()
+  .max(500)
+  .regex(/^[\x21-\x7e]+$/)
+
+export const modelSaveSchema = z.object({
+  model: modelInputSchema,
+  apiKey: apiKeySchema.nullable().optional()
+})
+export const modelIdSchema = z.object({ id: z.uuid() })
+export const modelSetActiveSchema = z.object({ id: z.uuid().nullable() })
 
 // A run id names a folder, so only the exact shape the app creates is accepted.
 export const reportRunSchema = z.object({ runId: z.uuid() })
-export const llmAnalyzeSchema = z.object({
+export const llmPreviewSchema = z.object({
   runId: z.uuid(),
+  modelId: z.uuid(),
+  testId: z.string().min(1).max(500).nullable()
+})
+export const llmAnalyzeSchema = llmPreviewSchema.extend({
   digest: z.string().regex(/^[0-9a-f]{64}$/)
 })
-export const llmSetConfigSchema = z.object({
-  settings: llmSettingsSchema,
-  // Printable characters only, as it goes into a request header.
-  apiKey: z
-    .string()
-    .trim()
-    .max(500)
-    .regex(/^[\x21-\x7e]+$/)
-    .nullable()
-    .optional()
-})
+export const llmTestSchema = z.object({ modelId: z.uuid() })

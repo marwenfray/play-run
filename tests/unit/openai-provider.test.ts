@@ -35,7 +35,7 @@ async function serve(status: number, body: unknown, headers: Record<string, stri
   return { baseUrl: `http://127.0.0.1:${port}/v1/`, seen }
 }
 const provider = (baseUrl: string, key: string | null = null) =>
-  createProvider({ enabled: true, provider: 'openai', model: 'llama', baseUrl }, key)
+  createProvider({ provider: 'openai', model: 'llama', baseUrl }, key)
 const never = new AbortController().signal
 const explain = (baseUrl: string, key: string | null = null) =>
   provider(baseUrl, key).explain('system text', 'user text', never)

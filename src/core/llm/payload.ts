@@ -68,9 +68,14 @@ export function buildPayload(report: RunReport, redact: Redactor): Payload {
 }
 
 /** Identifies exactly what the user saw, so nothing else can be sent in its place. */
-export function digestPayload(destination: string, model: string, payload: Payload): string {
+export function digestPayload(
+  modelId: string,
+  destination: string,
+  model: string,
+  payload: Payload
+): string {
   const sent = payload.items.map((item) => [item.testId, item.text])
   return createHash('sha256')
-    .update(JSON.stringify([destination, model, payload.system, sent]))
+    .update(JSON.stringify([modelId, destination, model, payload.system, sent]))
     .digest('hex')
 }

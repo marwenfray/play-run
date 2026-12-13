@@ -1,8 +1,12 @@
-import type { LlmConfigStore } from '../../core'
+import type { ModelsStore } from '../../core'
 import { CHANNELS } from '../../shared/ipc'
 import {
   llmAnalyzeSchema,
-  llmSetConfigSchema,
+  llmPreviewSchema,
+  llmTestSchema,
+  modelIdSchema,
+  modelSaveSchema,
+  modelSetActiveSchema,
   noInputSchema,
   reportRunSchema
 } from '../../shared/schemas'
@@ -12,18 +16,23 @@ import type { Register } from './handle'
 export function registerReportHandlers(
   register: Register,
   reports: ReportService,
-  config: LlmConfigStore
+  models: ModelsStore
 ): void {
   register(CHANNELS.reportGet, reportRunSchema, ({ runId }) => reports.get(runId))
   register(CHANNELS.reportOpenNative, reportRunSchema, ({ runId }) => reports.openNative(runId))
-  register(CHANNELS.llmGetConfig, noInputSchema, () => config.get())
-  register(CHANNELS.llmSetConfig, llmSetConfigSchema, ({ settings, apiKey }) =>
-    reports.setConfig(settings, apiKey)
+  register(CHANNELS.modelsList, noInputSchema, () => models.list())
+  // Saving and deleting go through the service, which stops a job using that model first.
+  register(CHANNELS.modelsSave, modelSaveSchema, ({ model, apiKey }) =>
+    reports.saveModel(model, apiKey)
   )
-  register(CHANNELS.llmTest, noInputSchema, () => reports.test())
-  register(CHANNELS.llmPreview, reportRunSchema, ({ runId }) => reports.preview(runId))
-  register(CHANNELS.llmAnalyze, llmAnalyzeSchema, ({ runId, digest }) =>
-    reports.analyze(runId, digest)
+  register(CHANNELS.modelsDelete, modelIdSchema, ({ id }) => reports.deleteModel(id))
+  register(CHANNELS.modelsSetActive, modelSetActiveSchema, ({ id }) => models.setActive(id))
+  register(CHANNELS.llmTest, llmTestSchema, ({ modelId }) => reports.test(modelId))
+  register(CHANNELS.llmPreview, llmPreviewSchema, ({ runId, modelId, testId }) =>
+    reports.preview(runId, modelId, testId)
+  )
+  register(CHANNELS.llmAnalyze, llmAnalyzeSchema, ({ runId, modelId, digest, testId }) =>
+    reports.analyze(runId, modelId, digest, testId)
   )
   register(CHANNELS.llmCancel, noInputSchema, () => reports.cancel())
 }

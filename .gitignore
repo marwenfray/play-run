@@ -12,5 +12,9 @@ playwright-report/
 .claude/settings.local.json
 !tests/fixtures/sample-pw-project/.env.staging
 
+# AI model settings belong in the app's data folder, never in a repo
+models.json
+llm.json
+
 # Local instructions for the coding assistant
 CLAUDE.md

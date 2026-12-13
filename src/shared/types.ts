@@ -56,13 +56,17 @@ export type OutputStream = 'stdout' | 'stderr'
 export type LlmProviderId = 'anthropic' | 'openai'
 /** `baseUrl` is only used by OpenAI-compatible servers. */
 export type LlmSettings = {
-  enabled: boolean
   provider: LlmProviderId
   model: string
   baseUrl: string | null
 }
+/** A saved model. `preset` is the id from `MODEL_PRESETS` it was made from. */
+export type ModelProfile = LlmSettings & { id: string; name: string; preset: string }
+/** A model to save; a null id creates one. */
+export type ModelInput = Omit<ModelProfile, 'id'> & { id: string | null }
 /** What the renderer may know: never the key itself. */
-export type LlmConfigView = LlmSettings & { hasKey: boolean; canStoreKey: boolean }
+export type ModelView = ModelProfile & { hasKey: boolean }
+export type ModelsView = { models: ModelView[]; activeId: string | null; canStoreKey: boolean }
 
 export type TestCase = { title: string; line: number; tags: string[] }
 export type SuiteNode = { title: string; file: string; tests: TestCase[]; suites: SuiteNode[] }

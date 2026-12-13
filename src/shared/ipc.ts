@@ -3,8 +3,8 @@ import type { ErrorCode } from './errors'
 import type { LlmPreview, ReportView } from './report'
 import type {
   Browser,
-  LlmConfigView,
-  LlmSettings,
+  ModelInput,
+  ModelsView,
   OutputStream,
   RecentWorkspace,
   RunSettings,
@@ -32,8 +32,10 @@ export const CHANNELS = {
   runStatus: 'run:status',
   reportGet: 'report:get',
   reportOpenNative: 'report:openNative',
-  llmGetConfig: 'llm:getConfig',
-  llmSetConfig: 'llm:setConfig',
+  modelsList: 'models:list',
+  modelsSave: 'models:save',
+  modelsDelete: 'models:delete',
+  modelsSetActive: 'models:setActive',
   llmTest: 'llm:test',
   llmPreview: 'llm:preview',
   llmAnalyze: 'llm:analyze',
@@ -50,6 +52,8 @@ export type RunStatusEvent = { runId: string; status: RunStatus; exitCode: numbe
 
 export type LlmProgressEvent = {
   runId: string
+  /** The one failure being explained, or null for all of them. */
+  testId: string | null
   done: number
   total: number
   state: 'working' | 'finished' | 'cancelled'
@@ -66,13 +70,23 @@ export interface PlayRunApi {
     get(runId: string): Promise<IpcResult<ReportView>>
     openNative(runId: string): Promise<IpcResult<null>>
   }
-  llm: {
-    getConfig(): Promise<IpcResult<LlmConfigView>>
+  models: {
+    list(): Promise<IpcResult<ModelsView>>
     /** An undefined key keeps the saved one; null removes it. */
-    setConfig(settings: LlmSettings, apiKey?: string | null): Promise<IpcResult<LlmConfigView>>
-    test(): Promise<IpcResult<null>>
-    preview(runId: string): Promise<IpcResult<LlmPreview>>
-    analyze(runId: string, digest: string): Promise<IpcResult<null>>
+    save(model: ModelInput, apiKey?: string | null): Promise<IpcResult<ModelsView>>
+    delete(id: string): Promise<IpcResult<ModelsView>>
+    setActive(id: string | null): Promise<IpcResult<ModelsView>>
+  }
+  llm: {
+    test(modelId: string): Promise<IpcResult<null>>
+    /** A null test id previews every failure that has no explanation yet. */
+    preview(runId: string, modelId: string, testId: string | null): Promise<IpcResult<LlmPreview>>
+    analyze(
+      runId: string,
+      modelId: string,
+      digest: string,
+      testId: string | null
+    ): Promise<IpcResult<null>>
     cancel(): Promise<IpcResult<null>>
     onProgress(callback: (event: LlmProgressEvent) => void): () => void
   }

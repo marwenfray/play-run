@@ -3,7 +3,8 @@ import type { LlmProgressEvent, PlayRunApi, RunStatusEvent } from '../../src/sha
 import type { LlmPreview, ReportView } from '../../src/shared/report'
 import {
   DEFAULT_SETTINGS,
-  type LlmConfigView,
+  type ModelsView,
+  type ModelView,
   type TestListing,
   type Workspace,
   type WorkspaceSettings
@@ -14,6 +15,7 @@ export const reportView = (patch: Partial<ReportView> = {}): ReportView => ({
   html: '<p>report</p>',
   failures: 1,
   explained: 0,
+  failed: [{ testId: 't1', title: 'a.spec.ts › pays', explainedBy: null, error: null }],
   summary: {
     total: 0,
     counts: { passed: 0, failed: 0, flaky: 0, skipped: 0 },
@@ -43,14 +45,22 @@ export const fail = (message: string) => ({
   error: { code: 'UNEXPECTED' as const, message }
 })
 
-export const llmConfig = (patch: Partial<LlmConfigView> = {}): LlmConfigView => ({
-  enabled: true, provider: 'anthropic', model: 'claude-opus-5-5', baseUrl: null,
-  hasKey: true, canStoreKey: true, ...patch
+export const MODEL_ID = '11111111-1111-4111-8111-111111111111'
+export const OTHER_MODEL_ID = '22222222-2222-4222-8222-222222222222'
+
+export const modelView = (patch: Partial<ModelView> = {}): ModelView => ({
+  id: MODEL_ID, name: 'Claude', preset: 'anthropic', provider: 'anthropic',
+  model: 'claude-opus-5-5', baseUrl: null, hasKey: true, ...patch
+})
+
+export const modelsView = (patch: Partial<ModelsView> = {}): ModelsView => ({
+  models: [modelView()], activeId: MODEL_ID, canStoreKey: true, ...patch
 })
 
 export const llmPreview = (patch: Partial<LlmPreview> = {}): LlmPreview => ({
   destination: 'https://api.anthropic.com', model: 'claude-opus-5-5', system: 'sys',
-  items: [{ testId: 't1', title: 'pays', text: 'Test: pays' }], omitted: 0, digest: 'd1', ...patch
+  items: [{ testId: 't1', title: 'pays', text: 'Test: pays' }], omitted: 0, digest: 'd1',
+  modelId: MODEL_ID, modelName: 'Claude', testId: null, ...patch
 })
 
 export function fakeApi() {
@@ -78,9 +88,13 @@ export function fakeApi() {
       ),
       openNative: vi.fn<PlayRunApi['report']['openNative']>(async () => ok(null))
     },
+    models: {
+      list: vi.fn<PlayRunApi['models']['list']>(async () => ok(modelsView())),
+      save: vi.fn<PlayRunApi['models']['save']>(async () => ok(modelsView())),
+      delete: vi.fn<PlayRunApi['models']['delete']>(async () => ok(modelsView({ models: [], activeId: null }))),
+      setActive: vi.fn<PlayRunApi['models']['setActive']>(async (id) => ok(modelsView({ activeId: id })))
+    },
     llm: {
-      getConfig: vi.fn<PlayRunApi['llm']['getConfig']>(async () => ok(llmConfig())),
-      setConfig: vi.fn<PlayRunApi['llm']['setConfig']>(async (settings) => ok(llmConfig(settings))),
       test: vi.fn<PlayRunApi['llm']['test']>(async () => ok(null)),
       preview: vi.fn<PlayRunApi['llm']['preview']>(async () => ok(llmPreview())),
       analyze: vi.fn<PlayRunApi['llm']['analyze']>(async () => ok(null)),
@@ -105,7 +119,7 @@ export function fakeApi() {
     statusListeners.forEach((listener) => listener({ runId, status, exitCode: null }))
   const progress = (event: Partial<LlmProgressEvent> = {}) =>
     progressListeners.forEach((listener) =>
-      listener({ runId: 'r1', done: 0, total: 1, state: 'working', error: null, ...event })
+      listener({ runId: 'r1', testId: null, done: 0, total: 1, state: 'working', error: null, ...event })
     )
   return { api, emit, progress }
 }

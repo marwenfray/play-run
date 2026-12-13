@@ -17,7 +17,7 @@ const report = (tests: ReportTest[], patch: Partial<RunReport> = {}): RunReport 
   counts: { passed: 1, failed: 1, flaky: 0, skipped: 0 }, errors: [], tests, ...patch
 })
 const explained: StoredAnalysis = {
-  ok: true,
+  error: null,
   model: 'claude-opus-5-5',
   explanation: {
     summary: 'The Pay button never appeared.',
@@ -47,11 +47,11 @@ describe('renderReport', () => {
       {
         analyses: {
           t1: {
-            ok: true,
+            error: null,
             model: bad,
             explanation: { summary: bad, likelyCause: bad, suggestedFix: bad, confidence: 'low' }
           },
-          t2: { ok: false, error: bad }
+          t2: { explanation: null, model: null, error: bad }
         },
         screenshots: {}
       }
@@ -76,9 +76,19 @@ describe('renderReport', () => {
   })
 
   it('shows the reason when an explanation failed, and keeps the raw error', () => {
-    const html = render(report([test()]), { t1: { ok: false, error: 'The server was unreachable.' } })
+    const html = render(report([test()]), { t1: { explanation: null, model: null, error: 'The server was unreachable.' } })
     expect(html).toContain('The server was unreachable.')
     expect(html).toContain('Timeout 1000ms exceeded')
+  })
+
+  it('shows the old answer with the error under it', () => {
+    const html = render(report([test()]), {
+      t1: { ...explained, error: 'The server was unreachable.' }
+    })
+    expect(html).toContain('The Pay button never appeared.')
+    expect(html).toMatch(/<p class="failed">Last attempt failed: The server was unreachable\.<\/p>/)
+    expect(html.indexOf('The Pay button')).toBeLessThan(html.indexOf('Last attempt failed'))
+    expect(html).not.toContain('No explanation')
   })
 
   it('marks each test, so the app can keep the reading position', () => {

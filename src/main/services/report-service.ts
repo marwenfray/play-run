@@ -13,16 +13,17 @@ import {
   renderReport,
   summarize,
   type createProvider,
-  type LlmConfigStore
+  type ModelsStore
 } from '../../core'
 import { PlayRunError } from '../../shared/errors'
 import type { LlmProgressEvent } from '../../shared/ipc'
+import { presetById } from '../../shared/model-presets'
 import type { LlmPreview, ReportView } from '../../shared/report'
-import type { LlmConfigView, LlmSettings } from '../../shared/types'
+import type { ModelInput, ModelProfile, ModelsView } from '../../shared/types'
 
 export function createReportService(deps: {
   runsDir: string
-  config: LlmConfigStore
+  models: ModelsStore
   createProvider: typeof createProvider
   openPath(path: string): Promise<string>
   emit(event: LlmProgressEvent): void
@@ -30,30 +31,27 @@ export function createReportService(deps: {
   homeDir: string
 }) {
   // Set synchronously, so two quick requests cannot both get through.
-  let active: { controller: AbortController; done: Promise<void> } | null = null
+  let active: { controller: AbortController; done: Promise<void>; modelId: string } | null = null
 
   // Callers have checked that the id is a UUID, so it cannot leave the runs folder.
   const runDir = (runId: string) => join(deps.runsDir, runId)
 
-  async function readyConfig(): Promise<LlmConfigView> {
-    const config = await deps.config.get()
-    if (!config.enabled) {
-      throw new PlayRunError('LLM_DISABLED', 'Turn on explanations in explanation settings first.')
+  /** The model, checked to have what it needs to be used. */
+  async function readyModel(modelId: string): Promise<ModelProfile> {
+    const model = await deps.models.get(modelId)
+    if (!model) throw new PlayRunError('LLM_NO_MODEL', 'Add a model in Settings.')
+    const needsKey = presetById(model.preset)?.key === 'required' || model.provider === 'anthropic'
+    if (needsKey && (await deps.models.getKey(modelId)) === null) {
+      throw new PlayRunError('LLM_NOT_CONFIGURED', `Add an API key for ${model.name} in Settings.`)
     }
-    if (config.provider === 'anthropic' && !config.hasKey) {
-      throw new PlayRunError(
-        'LLM_NOT_CONFIGURED',
-        'Add an Anthropic API key in explanation settings.'
-      )
-    }
-    return config
+    return model
   }
 
-  const providerFor = async (settings: LlmSettings) =>
-    deps.createProvider(settings, await deps.config.getKey())
-
-  /** Builds exactly what would be sent now: failures that have no explanation yet. */
-  async function prepare(runId: string, config: LlmConfigView): Promise<LlmPreview> {
+  /**
+   * Builds exactly what would be sent now: the one failure asked for, or every
+   * failure that has no explanation yet.
+   */
+  async function prepare(runId: string, model: ModelProfile, testId: string | null): Promise<LlmPreview> {
     const dir = runDir(runId)
     const { report, meta } = await readRun(dir)
     const analyses = await readAnalyses(dir)
@@ -62,16 +60,33 @@ export function createReportService(deps: {
       homeDir: deps.homeDir,
       secretValues: await collectSecretValues({ meta, systemEnv: deps.systemEnv })
     })
-    const tests = report.tests.filter((test) => !analyses[test.id]?.ok)
+    let tests
+    if (testId === null) {
+      tests = report.tests.filter((test) => !analyses[test.id]?.explanation)
+    } else {
+      tests = report.tests.filter((test) => test.id === testId && test.outcome === 'failed')
+      if (tests.length === 0) {
+        throw new PlayRunError('TEST_NOT_FOUND', 'That failure is not in this run.')
+      }
+    }
     const payload = buildPayload({ ...report, tests }, redact)
-    const destination = destinationOf(config)
+    const destination = destinationOf(model)
     return {
       destination,
-      model: config.model,
+      model: model.model,
+      modelId: model.id,
+      modelName: model.name,
+      testId,
       ...payload,
-      digest: digestPayload(destination, config.model, payload)
+      digest: digestPayload(model.id, destination, model.model, payload)
     }
   }
+
+  const stale = () =>
+    new PlayRunError(
+      'LLM_PREVIEW_STALE',
+      'What would be sent has changed since the preview. Preview it again.'
+    )
 
   async function stop(): Promise<void> {
     const running = active
@@ -79,22 +94,20 @@ export function createReportService(deps: {
     await running?.done
   }
 
-  /** Whether a batch started under the old settings should no longer be sending. */
-  function endsBatch(before: LlmSettings, after: LlmSettings, apiKey?: string | null): boolean {
-    return (
-      !after.enabled ||
-      apiKey !== undefined ||
-      after.provider !== before.provider ||
-      after.baseUrl !== before.baseUrl ||
-      after.model !== before.model
-    )
+  /** Stopped before the change, so a new key can never meet the old server. */
+  async function stopIfUsing(modelId: string): Promise<void> {
+    if (active?.modelId === modelId) await stop()
   }
 
   return {
-    async setConfig(settings: LlmSettings, apiKey?: string | null): Promise<LlmConfigView> {
-      // Stopped before saving, so a new key can never meet the old server.
-      if (active && endsBatch(await deps.config.get(), settings, apiKey)) await stop()
-      return deps.config.set(settings, apiKey)
+    async saveModel(input: ModelInput, apiKey?: string | null): Promise<ModelsView> {
+      if (input.id !== null) await stopIfUsing(input.id)
+      return deps.models.save(input, apiKey)
+    },
+
+    async deleteModel(id: string): Promise<ModelsView> {
+      await stopIfUsing(id)
+      return deps.models.delete(id)
     },
 
     async get(runId: string): Promise<ReportView> {
@@ -108,7 +121,16 @@ export function createReportService(deps: {
           screenshots: await loadScreenshots(report, dir)
         }),
         failures: failed.length,
-        explained: failed.filter((test) => analyses[test.id]?.ok).length,
+        explained: failed.filter((test) => analyses[test.id]?.explanation).length,
+        failed: failed.map((test) => {
+          const analysis = analyses[test.id]
+          return {
+            testId: test.id,
+            title: test.titlePath.join(' › '),
+            explainedBy: analysis?.explanation ? (analysis.model ?? 'a model') : null,
+            error: analysis?.error ?? null
+          }
+        }),
         summary: summarize(report)
       }
     },
@@ -123,35 +145,37 @@ export function createReportService(deps: {
       return null
     },
 
-    async preview(runId: string): Promise<LlmPreview> {
-      return prepare(runId, await readyConfig())
+    async preview(runId: string, modelId: string, testId: string | null): Promise<LlmPreview> {
+      return prepare(runId, await readyModel(modelId), testId)
     },
 
-    async analyze(runId: string, digest: string): Promise<null> {
+    async analyze(
+      runId: string,
+      modelId: string,
+      digest: string,
+      testId: string | null
+    ): Promise<null> {
       if (active) throw new PlayRunError('LLM_BUSY', 'Explanations are already being written.')
       const controller = new AbortController()
       let release = () => {}
-      active = { controller, done: new Promise<void>((resolve) => (release = resolve)) }
+      active = { controller, done: new Promise<void>((resolve) => (release = resolve)), modelId }
       const finish = () => {
         active = null
         release()
       }
 
       try {
-        const config = await readyConfig()
-        const preview = await prepare(runId, config)
-        if (preview.digest !== digest) {
-          throw new PlayRunError(
-            'LLM_PREVIEW_STALE',
-            'What would be sent has changed since the preview. Preview it again.'
-          )
-        }
-        const provider = await providerFor(config)
+        // The model was previewed, so a missing one means it was deleted since.
+        if (!(await deps.models.get(modelId))) throw stale()
+        const model = await readyModel(modelId)
+        const preview = await prepare(runId, model, testId)
+        if (preview.digest !== digest) throw stale()
+        const provider = deps.createProvider(model, await deps.models.getKey(modelId))
 
         let done = 0
         let total = preview.items.length
         const report = (state: LlmProgressEvent['state'], error: string | null) =>
-          deps.emit({ runId, done, total, state, error })
+          deps.emit({ runId, testId, done, total, state, error })
 
         void analyzeRun({
           runDir: runDir(runId),
@@ -163,17 +187,16 @@ export function createReportService(deps: {
             total = nextTotal
             report('working', null)
           }
-        })
-          .then(
-            ({ error }) => {
-              finish()
-              report(controller.signal.aborted ? 'cancelled' : 'finished', error)
-            },
-            (error: unknown) => {
-              finish()
-              report('finished', error instanceof Error ? error.message : String(error))
-            }
-          )
+        }).then(
+          ({ error }) => {
+            finish()
+            report(controller.signal.aborted ? 'cancelled' : 'finished', error)
+          },
+          (error: unknown) => {
+            finish()
+            report('finished', error instanceof Error ? error.message : String(error))
+          }
+        )
       } catch (error) {
         finish()
         throw error
@@ -181,8 +204,10 @@ export function createReportService(deps: {
       return null
     },
 
-    async test(): Promise<null> {
-      const provider = await providerFor(await deps.config.get())
+    async test(modelId: string): Promise<null> {
+      const model = await deps.models.get(modelId)
+      if (!model) throw new PlayRunError('LLM_NO_MODEL', 'Add a model in Settings.')
+      const provider = deps.createProvider(model, await deps.models.getKey(modelId))
       try {
         await provider.test(AbortSignal.timeout(30_000))
       } catch (error) {

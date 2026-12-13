@@ -1,8 +1,6 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import type { LlmProgressEvent, PlayRunApi } from '../../../shared/ipc'
 import type { LlmPreview, ReportView } from '../../../shared/report'
-import { llmSettingsSchema } from '../../../shared/schemas'
-import type { LlmConfigView, LlmSettings } from '../../../shared/types'
 
 export type ReportTab = 'output' | 'report' | 'summary'
 
@@ -13,8 +11,10 @@ export type ReportState = {
   view: ReportView | null
   preview: LlmPreview | null
   progress: LlmProgressEvent | null
-  config: LlmConfigView | null
-  settingsOpen: boolean
+  /** The failures the running job is sending: Explain all sends at most 10. */
+  sending: string[]
+  /** The failure the report should scroll to; seq lets the same one be asked for again. */
+  focusTest: { testId: string; seq: number } | null
   error: string | null
   notice: string | null
   showOutput(): void
@@ -23,12 +23,9 @@ export type ReportState = {
   showReport(runId: string): Promise<void>
   showSummary(runId: string): Promise<void>
   openNative(): Promise<void>
-  toggleSettings(): Promise<void>
-  loadConfig(): Promise<void>
-  /** An undefined key keeps the saved one; null removes it. */
-  saveConfig(settings: LlmSettings, apiKey?: string | null): Promise<boolean>
-  testConnection(): Promise<void>
-  requestPreview(): Promise<void>
+  showTest(testId: string): void
+  /** Previews one failure, or with null every failure not yet explained. */
+  requestPreview(testId: string | null): Promise<void>
   confirmSend(): Promise<void>
   dismissPreview(): void
   cancel(): Promise<void>
@@ -41,17 +38,15 @@ const closed = {
   view: null,
   preview: null,
   progress: null,
+  sending: [],
+  focusTest: null,
   error: null,
   notice: null
 }
 
-function problemWith(settings: LlmSettings): string | null {
-  if (llmSettingsSchema.safeParse(settings).success) return null
-  if (!settings.model.trim()) return 'Enter a model name.'
-  return 'Enter a server URL: https, or http for this computer only.'
-}
-
-export function createReportStore(api: PlayRunApi) {
+/** What the report needs from the models: which one is chosen, and a way to set one up. */
+export type ModelLink = { activeModelId(): string | null; openSettings(): void }
+export function createReportStore(api: PlayRunApi, models: ModelLink) {
   const store = createStore<ReportState>()((set, get) => {
     // Answers that arrive after the user moved to another run are dropped.
     const stillOn = (runId: string) => get().runId === runId
@@ -71,8 +66,6 @@ export function createReportStore(api: PlayRunApi) {
 
     return {
       ...closed,
-      config: null,
-      settingsOpen: false,
 
       showOutput: () => set({ tab: 'output' }),
       showTab: (tab) => set({ tab }),
@@ -86,71 +79,43 @@ export function createReportStore(api: PlayRunApi) {
         if (!result.ok) set({ error: result.error.message })
       },
 
-      async toggleSettings() {
-        const settingsOpen = !get().settingsOpen
-        set({ settingsOpen, notice: null })
-        if (settingsOpen) await get().loadConfig()
-      },
+      showTest: (testId) => set({ focusTest: { testId, seq: (get().focusTest?.seq ?? 0) + 1 } }),
 
-      async loadConfig() {
-        const result = await api.llm.getConfig()
-        if (result.ok) set({ config: result.data })
-        else set({ error: result.error.message })
-      },
-
-      async saveConfig(settings, apiKey) {
-        const problem = problemWith(settings)
-        if (problem) {
-          set({ error: problem, notice: null })
-          return false
-        }
-        const wasExplaining = get().progress !== null
-        const result = await api.llm.setConfig(settings, apiKey)
-        if (!result.ok) {
-          set({ error: result.error.message, notice: null })
-          return false
-        }
-        // The batch ends before the reply, if these settings ended it.
-        const stopped = wasExplaining && get().progress === null
-        const notice = stopped ? 'Saved. Explaining was stopped.' : 'Saved.'
-        set({ config: result.data, error: null, notice })
-        return true
-      },
-
-      async testConnection() {
-        set({ error: null, notice: 'Testing the connection…' })
-        const result = await api.llm.test()
-        if (result.ok) set({ notice: 'The connection works.' })
-        else set({ notice: null, error: result.error.message })
-      },
-
-      async requestPreview() {
+      async requestPreview(testId) {
         const { runId } = get()
         if (!runId) return
         set({ error: null, notice: null })
-        const result = await api.llm.preview(runId)
+        const modelId = models.activeModelId()
+        if (!modelId) {
+          set({ error: 'Add a model in Settings.' })
+          models.openSettings()
+          return
+        }
+        const result = await api.llm.preview(runId, modelId, testId)
         if (!stillOn(runId)) return
         if (!result.ok) {
           const { code, message } = result.error
           set({ error: message })
-          if (code === 'LLM_DISABLED' || code === 'LLM_NOT_CONFIGURED') {
-            set({ settingsOpen: true })
-            await get().loadConfig()
-          }
+          if (code === 'LLM_NO_MODEL' || code === 'LLM_NOT_CONFIGURED') models.openSettings()
         } else if (result.data.items.length === 0) {
           set({ error: 'Every failure already has an explanation.' })
         } else {
-          set({ preview: result.data, settingsOpen: false })
+          set({ preview: result.data })
         }
       },
-
       async confirmSend() {
         const { runId, preview } = get()
         if (!runId || !preview) return
         const total = preview.items.length
-        set({ preview: null, progress: { runId, done: 0, total, state: 'working', error: null } })
-        const result = await api.llm.analyze(runId, preview.digest)
-        if (!result.ok && stillOn(runId)) set({ progress: null, error: result.error.message })
+        const { testId, modelId, digest } = preview
+        set({
+          preview: null,
+          sending: preview.items.map((item) => item.testId),
+          progress: { runId, testId, done: 0, total, state: 'working', error: null }
+        })
+        // The model and test the user saw in the preview, whatever is selected now.
+        const result = await api.llm.analyze(runId, modelId, digest, testId)
+        if (!result.ok && stillOn(runId)) set({ progress: null, sending: [], error: result.error.message })
       },
 
       dismissPreview: () => set({ preview: null }),
@@ -173,6 +138,7 @@ export function createReportStore(api: PlayRunApi) {
     if (event.runId !== runId) return
     store.setState({
       progress: event.state === 'working' ? event : null,
+      ...(event.state !== 'working' && { sending: [] }),
       ...(event.error && { error: event.error })
     })
     void api.report.get(runId).then((result) => {

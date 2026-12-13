@@ -32,9 +32,12 @@ export type Explanation = {
   confidence: 'low' | 'medium' | 'high'
 }
 
-export type StoredAnalysis =
-  | { ok: true; explanation: Explanation; model: string }
-  | { ok: false; error: string }
+/** The last good explanation of a test, and why the last attempt failed if it did. */
+export type StoredAnalysis = {
+  explanation: Explanation | null
+  model: string | null
+  error: string | null
+}
 
 /** What would be sent to the model: one message per failed test. */
 export type Payload = {
@@ -65,12 +68,31 @@ export type ReportSummary = {
   rows: SummaryRow[]
 }
 
+/** One failed test in the failures list beside the report. */
+export type FailureEntry = {
+  testId: string
+  title: string
+  /** The model that wrote the current explanation, if there is one. */
+  explainedBy: string | null
+  /** Why the last attempt failed, if it did. */
+  error: string | null
+}
+
 export type ReportView = {
   html: string
   failures: number
   explained: number
+  failed: FailureEntry[]
   summary: ReportSummary
 }
 
 /** Shown to the user before anything is sent. */
-export type LlmPreview = Payload & { destination: string; model: string; digest: string }
+export type LlmPreview = Payload & {
+  destination: string
+  model: string
+  modelId: string
+  modelName: string
+  /** The one failure being explained, or null for all unexplained ones. */
+  testId: string | null
+  digest: string
+}

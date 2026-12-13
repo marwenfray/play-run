@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -37,19 +37,51 @@ describe('analyzeRun', () => {
     expect(await run(value, undefined, onProgress)).toEqual({ error: null })
     expect(spy.mock.calls.map((c) => c[1])).toEqual(['text a', 'text b', 'text c'])
     expect(onProgress.mock.calls).toEqual([[0, 3], [1, 3], [2, 3], [3, 3]])
-    expect((await readAnalyses(runDir)).b).toEqual({ ok: true, explanation: answer, model: 'm' })
+    expect((await readAnalyses(runDir)).b).toEqual({ explanation: answer, model: 'm', error: null })
   })
 
-  it('does not ask again for a cached success, but retries a failure', async () => {
-    const first = provider(async (user) => {
-      if (user === 'text b') throw new ProviderError('declined', false)
-      return good()
+  // The caller decides what to send; analyzeRun explains every item it is given.
+  it('explains items that already have an answer', async () => {
+    await run(provider(good).value)
+    const again = provider(good)
+    await analyzeRun({
+      runDir,
+      payload: { ...payload, items: [payload.items[1]] },
+      provider: again.value,
+      signal: new AbortController().signal,
+      onProgress: vi.fn()
     })
-    await run(first.value)
-    const second = provider(good)
-    await run(second.value)
-    expect(second.spy.mock.calls.map((c) => c[1])).toEqual(['text b'])
-    expect((await readAnalyses(runDir)).b).toMatchObject({ ok: true })
+    expect(again.spy.mock.calls.map((c) => c[1])).toEqual(['text b'])
+  })
+
+  it('keeps the previous explanation when a new attempt fails', async () => {
+    await run(provider(good).value)
+    await run(provider(async () => {
+      throw new ProviderError('declined', false)
+    }).value)
+    expect((await readAnalyses(runDir)).b).toEqual({ explanation: answer, model: 'm', error: 'declined' })
+  })
+
+  it('a new answer clears the error', async () => {
+    await run(provider(async () => {
+      throw new ProviderError('declined', false)
+    }).value)
+    await run(provider(good).value)
+    expect((await readAnalyses(runDir)).a).toEqual({ explanation: answer, model: 'm', error: null })
+  })
+
+  it('reads analyses in the old shape', async () => {
+    await writeFile(
+      join(runDir, 'analysis.json'),
+      JSON.stringify({
+        a: { ok: true, explanation: answer, model: 'old' },
+        b: { ok: false, error: 'broke' }
+      })
+    )
+    expect(await readAnalyses(runDir)).toEqual({
+      a: { explanation: answer, model: 'old', error: null },
+      b: { explanation: null, model: null, error: 'broke' }
+    })
   })
 
   it('continues after a non-fatal error and records it', async () => {
@@ -59,7 +91,7 @@ describe('analyzeRun', () => {
     })
     expect(await run(value)).toEqual({ error: null })
     expect(spy).toHaveBeenCalledTimes(3)
-    expect((await readAnalyses(runDir)).a).toEqual({ ok: false, error: 'declined' })
+    expect((await readAnalyses(runDir)).a).toEqual({ explanation: null, model: null, error: 'declined' })
   })
 
   it.each([
@@ -71,7 +103,7 @@ describe('analyzeRun', () => {
     })
     expect(await run(value)).toEqual({ error: 'bad key' })
     expect(spy).toHaveBeenCalledTimes(1)
-    expect(await readAnalyses(runDir)).toEqual({ a: { ok: false, error: 'bad key' } })
+    expect(await readAnalyses(runDir)).toEqual({ a: { explanation: null, model: null, error: 'bad key' } })
   })
 
   it('keeps finished answers when cancelled', async () => {

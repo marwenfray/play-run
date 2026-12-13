@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { app, BrowserWindow, ipcMain, Menu, session, shell } from 'electron'
 import {
-  createLlmConfigStore,
+  createModelsStore,
   createPresetStore,
   createProvider,
   createWorkspaceRegistry,
@@ -57,10 +57,15 @@ function registerIpc(): Stoppable[] {
   })
 
   const listings = createListingManager(listTests)
-  const llmConfig = createLlmConfigStore(join(userData, 'llm.json'), secretCodec)
+  // Models and their keys live only in the app's data folder, never in a project or repo.
+  const models = createModelsStore(
+    join(userData, 'models.json'),
+    secretCodec,
+    join(userData, 'llm.json')
+  )
   const reports = createReportService({
     runsDir: join(userData, 'runs'),
-    config: llmConfig,
+    models,
     createProvider,
     openPath: (path) => shell.openPath(path),
     emit: (event) => mainWindow?.webContents.send(CHANNELS.llmProgress, event),
@@ -81,7 +86,7 @@ function registerIpc(): Stoppable[] {
   registerWorkspaceHandlers(register, registry, listings, () => mainWindow)
   registerRunHandlers(register, registry, runs)
   registerSettingsHandlers(register, registry, presets)
-  registerReportHandlers(register, reports, llmConfig)
+  registerReportHandlers(register, reports, models)
   return [runs, listings, reports]
 }
 

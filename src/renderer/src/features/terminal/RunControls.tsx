@@ -1,7 +1,7 @@
 import { canCancel, isActive } from '../../stores/run-store'
-import { runStore, useRun, useWorkspace, workspaceStore } from '../../stores'
+import { modelsStore, runStore, useRun, useWorkspace, workspaceStore } from '../../stores'
 
-/** The bar along the top: the name, the folder, and Run and Cancel. */
+/** The bar along the top: the name, the folder, Run and Cancel, and Settings. */
 export function RunControls() {
   const error = useRun((s) => s.error)
   const active = useRun(isActive)
@@ -42,6 +42,12 @@ export function RunControls() {
           onClick={() => void runStore.getState().cancel()}
         >
           <span aria-hidden="true">■</span> Cancel
+        </button>
+        <button
+          className="rounded-md border border-rule px-3 py-1.5 font-semibold whitespace-nowrap hover:bg-hover"
+          onClick={() => void modelsStore.getState().openSettings()}
+        >
+          Settings
         </button>
       </header>
       {error && (

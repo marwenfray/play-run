@@ -100,24 +100,32 @@ test('explains failures only after a preview, and survives the model failing', a
     // The local report is complete: nothing is hidden from the user on their own screen.
     await expect(report.locator('body')).toContainText(SECRET)
 
-    // Off by default: asking opens the settings and sends nothing.
-    await page.getByRole('button', { name: 'Explain failures' }).click()
-    const settings = page.getByRole('form', { name: 'Explanation settings' })
+    // No model yet: the report offers to add one, and nothing is sent.
+    await expect(page.getByRole('button', { name: /^Explain this/ })).toBeDisabled()
+    await page.getByRole('button', { name: 'Add a model in Settings' }).click()
+    const settings = page.getByRole('dialog', { name: 'Settings' })
     await expect(settings).toBeVisible()
-    await settings.getByLabel('Explain failures with a language model').check()
-    await settings.getByLabel('Provider').selectOption('openai')
-    await settings.getByLabel('Model', { exact: true }).fill('fake-model')
-    await settings.getByLabel('Server URL').fill(serverUrl)
-    await settings.getByLabel(/^API key/).fill(TEST_KEY)
-    await settings.getByRole('button', { name: 'Save settings' }).click()
-    await expect(settings.getByText('Saved.')).toBeVisible()
-    await expect(settings.getByLabel(/^API key/)).toHaveValue('')
+    await settings.getByRole('button', { name: 'Add model' }).click()
+    const form = settings.getByRole('form', { name: 'Model' })
+    await form.getByLabel('Provider').selectOption({ label: 'Custom (OpenAI-compatible)' })
+    await form.getByLabel('Model', { exact: true }).fill('fake-model')
+    await form.getByLabel('Server URL').fill(serverUrl)
+    await form.getByLabel(/^API key/).fill(TEST_KEY)
+    await form.getByRole('button', { name: 'Save', exact: true }).click()
+    await expect(form.getByText('Saved.')).toBeVisible()
+    await expect(form.getByLabel(/^API key/)).toHaveValue('')
+    await expect(settings.getByRole('list', { name: 'Saved models' })).toContainText('key saved')
     await shot('settings.png')
-    expect(await readFile(join(userData, 'llm.json'), 'utf8')).not.toContain(TEST_KEY)
+    expect(await readFile(join(userData, 'models.json'), 'utf8')).not.toContain(TEST_KEY)
+    await settings.getByRole('button', { name: 'Close' }).click()
+    await expect(settings).toBeHidden()
     expect(received).toHaveLength(0)
 
-    await page.getByRole('button', { name: 'Explain failures' }).click()
+    const failures = page.getByRole('navigation', { name: 'Failures' })
+    await failures.getByRole('button', { name: /^Explain this: .*leaks/ }).click()
     const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('Send 1 failure')
+    await expect(dialog).toContainText('fake-model')
     await expect(dialog).toContainText('leaks')
     await expect(dialog).toContainText(serverUrl.replace('/v1', ''))
     await expect(dialog).toContainText('[redacted]')
@@ -143,6 +151,7 @@ test('explains failures only after a preview, and survives the model failing', a
     // The explanation appeared above, and the reader stayed where they were.
     await expect.poll(async () => Math.abs((await topOfSteps()) - before)).toBeLessThan(2)
     await expect(page.getByText('1 of 1 failures explained')).toBeVisible()
+    await expect(failures).toContainText('Explained by fake-model')
     // Model text is shown as text, never run.
     await expect(report.locator('body')).toContainText('<script>alert(1)</script>')
     await shot('explained.png')
@@ -153,13 +162,22 @@ test('explains failures only after a preview, and survives the model failing', a
     expect(received[0].body).not.toContain('shop\\\\')
     expect(received[0].body).not.toContain('playrun-e2e-report-')
 
-    // A failing model leaves the report usable.
+    // A failed second attempt keeps the first answer, with the error under it.
     status = 500
+    await failures.getByRole('button', { name: /^Explain again: .*leaks/ }).click()
+    await dialog.getByRole('button', { name: 'Send', exact: true }).click()
+    await expect(page.getByRole('alert').filter({ hasText: 'answered 500' })).toBeVisible()
+    await expect(report.getByText('Last attempt failed', { exact: false })).toBeAttached()
+    await expect(report.getByText('FAKE-FIX', { exact: false })).toBeAttached()
+    await expect(failures).toContainText('Last attempt failed')
+    expect(received).toHaveLength(2)
+
+    // A failing model leaves a new run's report usable.
     await page.getByRole('tab', { name: 'Terminal' }).click()
     await runAndOpenReport()
     // A test the reader closed stays closed when the report updates.
     await report.locator('summary').click()
-    await page.getByRole('button', { name: 'Explain failures' }).click()
+    await page.getByRole('button', { name: 'Explain all failures' }).click()
     await dialog.getByRole('button', { name: 'Send', exact: true }).click()
     await expect(page.getByRole('alert').filter({ hasText: 'answered 500' })).toBeVisible()
     await expect(report.getByText('No explanation:', { exact: false })).toBeAttached()

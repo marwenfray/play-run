@@ -17,8 +17,8 @@ Built with Electron, TypeScript, React, Tailwind CSS and xterm.js.
 - **Live output** with colors, and a Cancel button that stops the whole process tree.
 - **Presets:** save the run options under a name, per project.
 - **Failure report** with errors, steps and screenshots.
-- **Optional explanations** from Anthropic, Ollama or any OpenAI-compatible server,
-  with a preview of everything before it is sent.
+- **Optional explanations** of each failure, from any saved AI model: Anthropic, OpenAI,
+  DeepSeek, Gemini, Ollama and more, with a preview of everything before it is sent.
 
 ## Requirements
 
@@ -84,27 +84,48 @@ latest run can be opened in the app, and a cancelled run may have no report.
 
 ## Failure explanations
 
-**Explain failures** adds a likely cause and a suggested fix to each failed test. It is
-**off by default**. Turn it on under **Explanation settings**:
+A language model can add a likely cause and a suggested fix to a failed test. Nothing is
+set up by default.
+
+### Adding models
+
+Select **Settings** at the top right, then **Add model**. Pick a provider: it fills the
+server address and suggests model names, and you can type any other model name.
 
 | Provider | What to enter |
 |---|---|
-| Anthropic | An API key. The default model is `claude-opus-5-5`. |
-| Ollama | Choose OpenAI-compatible, server URL `http://localhost:11434/v1`, and a model you have pulled. No key. |
-| OpenAI or compatible | The server's `/v1` URL, a model and a key. |
+| Anthropic, OpenAI, DeepSeek, Google Gemini, Mistral, Groq, OpenRouter | A model and an API key. |
+| Ollama, LM Studio (on this computer) | A model you have pulled or loaded. No key. |
+| Custom (OpenAI-compatible) | The server's /v1 URL, a model, and a key if it needs one. |
 
-- Plain `http` is accepted only for servers on your own computer.
-- `ANTHROPIC_*` and `OPENAI_*` environment variables are not used.
+Save as many models as you like; **Test connection** sends a fixed one-word prompt with no
+project data.
+
+**Where models and keys are kept:** in the app's data folder on this computer
+(%APPDATA%\Play Run on Windows), never in your project or in this repository, so they
+cannot be committed or pushed. Each key is encrypted with your operating system's
+protection and only ever sent to the server it was saved for: changing a model's provider
+or server removes its key.
+
+### Explaining failures
+
+On the **HTML Report** tab, choose a model in the **Model** list. The failures list next to
+the report has **Explain this** on each failed test; **Explain all failures** does every
+one not explained yet, up to 10 at a time. **Explain again** asks for a new answer; if that
+attempt fails, the previous answer stays and the error is shown under it. Click a failure's
+name to jump to it in the report.
+
+- Plain http is accepted only for servers on your own computer.
+- ANTHROPIC_* and OPENAI_* environment variables are not used.
 - With the default Anthropic model, a declined request may be answered by another
   model. The report names the model that answered.
 - Hosted providers charge for use. Explanations can be wrong: check them.
-
 ### What is sent
 
 Each time, you see the exact text and where it goes, and nothing is sent until you press
 **Send**.
 
-| Sent, per failed test (at most 10) | Not sent |
+| Sent, per failed test | Not sent |
 |---|---|
 | Test name, project, file and line | Values from your `.env` files |
 | Error, stack and code snippet | Console output |
@@ -130,8 +151,9 @@ snippet is your test source, so read the preview. Known gaps:
 - No project code runs before you trust the folder.
 - Playwright is started with an argument list, never through a shell.
 - The report cannot run scripts.
-- The API key is encrypted with your operating system's protection, never shown to the
-  user interface again, and removed if you change provider or server.
+- API keys are encrypted with your operating system's protection, stored in the app's data
+  folder only, never shown to the user interface again, and removed if you change a
+  model's provider or server.
 
 Trusting a project gives its code the same access as running it in a terminal.
 

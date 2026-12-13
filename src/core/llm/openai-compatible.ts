@@ -17,7 +17,7 @@ export function createOpenAiProvider(
   deps: ProviderDeps
 ): Provider {
   if (!settings.baseUrl) {
-    throw new PlayRunError('LLM_NOT_CONFIGURED', 'Add a server URL in explanation settings.')
+    throw new PlayRunError('LLM_NOT_CONFIGURED', 'Add a server URL in Settings.')
   }
   const url = `${settings.baseUrl.replace(/\/+$/, '')}/chat/completions`
   const { host } = new URL(url)

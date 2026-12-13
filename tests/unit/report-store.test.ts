@@ -2,16 +2,22 @@ import { describe, expect, it, vi } from 'vitest'
 import { createReportStore, followRuns } from '../../src/renderer/src/stores/report-store'
 import { createRunStore } from '../../src/renderer/src/stores/run-store'
 import { createWorkspaceStore } from '../../src/renderer/src/stores/workspace-store'
-import { fail, fakeApi, llmConfig, llmPreview, ok, reportView } from './fake-api'
+import type { PlayRunApi } from '../../src/shared/ipc'
+import { fail, fakeApi, llmPreview, MODEL_ID, ok, OTHER_MODEL_ID, reportView } from './fake-api'
 
-const settings = { enabled: true, provider: 'anthropic' as const, model: 'claude-opus-5-5', baseUrl: null }
 const settle = () => new Promise((done) => setTimeout(done))
 
-async function opened() {
+function make(api: PlayRunApi, model: { id: string | null } = { id: MODEL_ID }) {
+  const openSettings = vi.fn()
+  const store = createReportStore(api, { activeModelId: () => model.id, openSettings })
+  return { store, openSettings, model }
+}
+
+async function opened(modelId: string | null = MODEL_ID) {
   const fake = fakeApi()
-  const store = createReportStore(fake.api)
-  await store.getState().showReport('r1')
-  return { ...fake, store }
+  const made = make(fake.api, { id: modelId })
+  await made.store.getState().showReport('r1')
+  return { ...fake, ...made }
 }
 
 describe('report store', () => {
@@ -23,7 +29,7 @@ describe('report store', () => {
 
   it('opens the results summary from the same data as the report', async () => {
     const { api } = fakeApi()
-    const store = createReportStore(api)
+    const { store } = make(api)
     await store.getState().showSummary('r1')
     expect(api.report.get).toHaveBeenCalledWith('r1')
     expect(store.getState()).toMatchObject({ tab: 'summary', runId: 'r1', view: { failures: 1 } })
@@ -41,7 +47,7 @@ describe('report store', () => {
 
   it('can show a tab before any run has finished', () => {
     const { api } = fakeApi()
-    const store = createReportStore(api)
+    const { store } = make(api)
     store.getState().showTab('summary')
     expect(store.getState()).toMatchObject({ tab: 'summary', runId: null, view: null })
     expect(api.report.get).not.toHaveBeenCalled()
@@ -50,14 +56,14 @@ describe('report store', () => {
   it('shows why there is no report', async () => {
     const { api } = fakeApi()
     api.report.get.mockResolvedValueOnce(fail('This run has no results.'))
-    const store = createReportStore(api)
+    const { store } = make(api)
     await store.getState().showReport('r1')
     expect(store.getState()).toMatchObject({ view: null, error: 'This run has no results.' })
   })
 
   it('forgets the report when a new run starts or the project changes', async () => {
     const { api } = fakeApi()
-    const report = createReportStore(api)
+    const { store: report } = make(api)
     const run = createRunStore(api)
     const workspace = createWorkspaceStore(api)
     followRuns(report, run, workspace)
@@ -73,7 +79,7 @@ describe('report store', () => {
 
   it('stops an analysis that no report is waiting for', async () => {
     const { store, api } = await opened()
-    await store.getState().requestPreview()
+    await store.getState().requestPreview(null)
     await store.getState().confirmSend()
     store.getState().reset()
     expect(api.llm.cancel).toHaveBeenCalled()
@@ -85,7 +91,7 @@ describe('report store', () => {
     api.report.get.mockImplementationOnce(
       () => new Promise((done) => (release = () => done(ok(reportView({ html: 'old', failures: 0 })))))
     )
-    const store = createReportStore(api)
+    const { store } = make(api)
     const first = store.getState().showReport('r0')
     await store.getState().showReport('r1')
     release()
@@ -98,17 +104,17 @@ describe('report store', () => {
 
   it('sends only after confirm, with the previewed digest', async () => {
     const { store, api } = await opened()
-    await store.getState().requestPreview()
+    await store.getState().requestPreview(null)
     expect(store.getState().preview?.digest).toBe('d1')
     expect(api.llm.analyze).not.toHaveBeenCalled()
     await store.getState().confirmSend()
-    expect(api.llm.analyze).toHaveBeenCalledExactlyOnceWith('r1', 'd1')
+    expect(api.llm.analyze).toHaveBeenCalledExactlyOnceWith('r1', MODEL_ID, 'd1', null)
     expect(store.getState()).toMatchObject({ preview: null, progress: { state: 'working', total: 1 } })
   })
 
   it('sends nothing when the preview is dismissed', async () => {
     const { store, api } = await opened()
-    await store.getState().requestPreview()
+    await store.getState().requestPreview(null)
     store.getState().dismissPreview()
     await store.getState().confirmSend()
     expect(api.llm.analyze).not.toHaveBeenCalled()
@@ -117,23 +123,64 @@ describe('report store', () => {
   it('says so when there is nothing left to explain', async () => {
     const { store, api } = await opened()
     api.llm.preview.mockResolvedValueOnce(ok(llmPreview({ items: [] })))
-    await store.getState().requestPreview()
+    await store.getState().requestPreview(null)
     expect(store.getState()).toMatchObject({ preview: null, error: expect.stringContaining('already') })
   })
 
-  it('opens the settings when explanations are not set up', async () => {
+  it('requestPreview(id) asks for that test with the active model', async () => {
     const { store, api } = await opened()
-    api.llm.preview.mockResolvedValueOnce({
-      ok: false,
-      error: { code: 'LLM_DISABLED', message: 'Turn on explanations first.' }
-    })
-    await store.getState().requestPreview()
-    expect(store.getState()).toMatchObject({ settingsOpen: true, error: 'Turn on explanations first.' })
+    await store.getState().requestPreview('t1')
+    expect(api.llm.preview).toHaveBeenCalledWith('r1', MODEL_ID, 't1')
   })
 
+  it('with no active model, requestPreview opens Settings and sends nothing', async () => {
+    const { store, api, openSettings } = await opened(null)
+    await store.getState().requestPreview('t1')
+    expect(openSettings).toHaveBeenCalled()
+    expect(api.llm.preview).not.toHaveBeenCalled()
+    expect(store.getState().error).toBe('Add a model in Settings.')
+  })
+
+  it.each(['LLM_NOT_CONFIGURED', 'LLM_NO_MODEL'] as const)('%s opens Settings', async (code) => {
+    const { store, api, openSettings } = await opened()
+    api.llm.preview.mockResolvedValueOnce({ ok: false, error: { code, message: 'Add a key.' } })
+    await store.getState().requestPreview(null)
+    expect(openSettings).toHaveBeenCalled()
+    expect(store.getState()).toMatchObject({ preview: null, error: 'Add a key.' })
+  })
+
+  it('confirmSend passes the previewed model id and test id, not the current selection', async () => {
+    const { store, api, model } = await opened()
+    api.llm.preview.mockResolvedValueOnce(ok(llmPreview({ testId: 't1' })))
+    await store.getState().requestPreview('t1')
+    model.id = OTHER_MODEL_ID
+    await store.getState().confirmSend()
+    expect(api.llm.analyze).toHaveBeenCalledExactlyOnceWith('r1', MODEL_ID, 'd1', 't1')
+    expect(store.getState().progress).toMatchObject({ testId: 't1', state: 'working' })
+  })
+
+  it('knows which failures are being sent, and forgets them when the job ends', async () => {
+    const { store, api, progress } = await opened()
+    const items = ['t1', 't2'].map((testId) => ({ testId, title: testId, text: testId }))
+    api.llm.preview.mockResolvedValueOnce(ok(llmPreview({ items, omitted: 3 })))
+    await store.getState().requestPreview(null)
+    expect(store.getState().sending).toEqual([])
+    await store.getState().confirmSend()
+    expect(store.getState().sending).toEqual(['t1', 't2'])
+    progress({ runId: 'r1', state: 'finished' })
+    expect(store.getState().sending).toEqual([])
+  })
+
+  it('remembers which test to show in the report', async () => {
+    const { store } = await opened()
+    store.getState().showTest('t1')
+    expect(store.getState().focusTest).toEqual({ testId: 't1', seq: 1 })
+    store.getState().showTest('t1')
+    expect(store.getState().focusTest).toEqual({ testId: 't1', seq: 2 })
+  })
   it('reloads the report as progress arrives', async () => {
     const { store, api, progress } = await opened()
-    await store.getState().requestPreview()
+    await store.getState().requestPreview(null)
     await store.getState().confirmSend()
     api.report.get.mockResolvedValue(ok(reportView({ html: 'explained', explained: 1 })))
     progress({ done: 1, state: 'finished', error: 'One failed.' })
@@ -148,48 +195,8 @@ describe('report store', () => {
   it('shows the error and drops the preview when it is stale', async () => {
     const { store, api } = await opened()
     api.llm.analyze.mockResolvedValueOnce(fail('Preview it again.'))
-    await store.getState().requestPreview()
+    await store.getState().requestPreview(null)
     await store.getState().confirmSend()
     expect(store.getState()).toMatchObject({ preview: null, progress: null, error: 'Preview it again.' })
-  })
-
-  it('never keeps the typed key in state', async () => {
-    const { store, api } = await opened()
-    expect(await store.getState().saveConfig(settings, 'sk-typed-key')).toBe(true)
-    expect(api.llm.setConfig).toHaveBeenCalledWith(settings, 'sk-typed-key')
-    expect(JSON.stringify(store.getState())).not.toContain('sk-typed-key')
-  })
-
-  it('says that saving stopped the explanations', async () => {
-    const { store, api, progress } = await opened()
-    await store.getState().requestPreview()
-    await store.getState().confirmSend()
-    api.llm.setConfig.mockImplementationOnce(async (next) => {
-      progress({ state: 'cancelled' })
-      return ok(llmConfig(next))
-    })
-    await store.getState().saveConfig({ ...settings, enabled: false })
-    expect(store.getState().notice).toBe('Saved. Explaining was stopped.')
-    await store.getState().saveConfig(settings)
-    expect(store.getState().notice).toBe('Saved.')
-  })
-
-  it('explains invalid settings without sending them', async () => {
-    const { store, api } = await opened()
-    const bad = { enabled: true, provider: 'openai' as const, model: 'm', baseUrl: 'http://elsewhere.test' }
-    expect(await store.getState().saveConfig(bad)).toBe(false)
-    expect(store.getState().error).toContain('https')
-    expect(await store.getState().saveConfig({ ...settings, model: ' ' })).toBe(false)
-    expect(store.getState().error).toContain('model')
-    expect(api.llm.setConfig).not.toHaveBeenCalled()
-  })
-
-  it('reports the outcome of a connection test', async () => {
-    const { store, api } = await opened()
-    await store.getState().testConnection()
-    expect(store.getState().notice).toBe('The connection works.')
-    api.llm.test.mockImplementationOnce(vi.fn(async () => fail('Could not reach it.')))
-    await store.getState().testConnection()
-    expect(store.getState()).toMatchObject({ notice: null, error: 'Could not reach it.' })
   })
 })

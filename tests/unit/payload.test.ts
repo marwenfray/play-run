@@ -120,12 +120,13 @@ describe('buildPayload', () => {
 
   it('changes the digest when destination, model or text changes', () => {
     const payload = buildPayload(report([failed()]), redact)
-    const base = digestPayload('https://a.test', 'm1', payload)
+    const base = digestPayload('id1', 'https://a.test', 'm1', payload)
     expect(base).toMatch(/^[0-9a-f]{64}$/)
-    expect(digestPayload('https://a.test', 'm1', payload)).toBe(base)
-    expect(digestPayload('https://b.test', 'm1', payload)).not.toBe(base)
-    expect(digestPayload('https://a.test', 'm2', payload)).not.toBe(base)
+    expect(digestPayload('id1', 'https://a.test', 'm1', payload)).toBe(base)
+    expect(digestPayload('id1', 'https://b.test', 'm1', payload)).not.toBe(base)
+    expect(digestPayload('id1', 'https://a.test', 'm2', payload)).not.toBe(base)
+    expect(digestPayload('id2', 'https://a.test', 'm1', payload)).not.toBe(base)
     const other = buildPayload(report([failed({ line: 4 })]), redact)
-    expect(digestPayload('https://a.test', 'm1', other)).not.toBe(base)
+    expect(digestPayload('id1', 'https://a.test', 'm1', other)).not.toBe(base)
   })
 })

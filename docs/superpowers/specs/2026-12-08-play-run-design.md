@@ -98,8 +98,9 @@ src/renderer/  React UI                                 -> shared
 | `preset:list` / `save` / `delete` | preset data | 2 |
 | `env:listProfiles` | `{ workspaceId }` -> file names only | 2 |
 | `report:get` / `report:openNative` | `{ runId }` | 3 |
-| `llm:getConfig` / `setConfig` / `test` | settings; key is write-only | 3 |
-| `llm:preview` / `llm:analyze` | `{ runId }` | 3 |
+| `models:list` / `save` / `delete` / `setActive` | saved models; keys are write-only | 3 |
+| `llm:test` | `{ modelId }` | 3 |
+| `llm:preview` / `llm:analyze` | `{ runId, modelId, testId }` | 3 |
 
 Events (main -> renderer): `run:output`, `run:status`, `llm:progress`.
 
@@ -130,6 +131,11 @@ Approved on 2026-12-08 with the Milestone 3 plan:
 - Its frame allows `allow-same-origin` only (approved after Milestone 3), so the app
   can keep the reading position across updates. It must never allow scripts.
 - Extra IPC: `llm:cancel`; `llm:analyze` also takes the preview digest.
+
+Changed on 2026-12-13 (`2026-12-13-ai-models-design.md`): several saved models in
+a Settings dialog, each with its own key, kept in the app's data folder; the Report
+tab picks the model and explains one failure at a time or all of them. The on/off
+switch is gone: the preview is the gate.
 
 ## Environments and presets (Milestone 2)
 

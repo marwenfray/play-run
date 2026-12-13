@@ -4,7 +4,7 @@ import type { LlmSettings } from '../../src/shared/types'
 
 const KEY = 'sk-ant-test-key-000000'
 const settings = (patch: Partial<LlmSettings> = {}): LlmSettings => ({
-  enabled: true, provider: 'anthropic', model: 'claude-opus-5-5', baseUrl: null, ...patch
+  provider: 'anthropic', model: 'claude-opus-5-5', baseUrl: null, ...patch
 })
 const explanation = { summary: 's', likelyCause: 'c', suggestedFix: 'f', confidence: 'high' }
 const message = (patch: Record<string, unknown> = {}) => ({

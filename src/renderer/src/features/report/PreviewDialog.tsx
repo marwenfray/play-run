@@ -32,8 +32,9 @@ export function PreviewDialog() {
               Send {count} {count === 1 ? 'failure' : 'failures'} to be explained?
             </h2>
             <p className="text-muted">
-              To <span className="font-mono text-ink">{preview.destination}</span>, model{' '}
-              <span className="font-mono text-ink">{preview.model}</span>. Known secrets are
+              To <span className="font-mono text-ink">{preview.destination}</span>, using{' '}
+              <span className="text-ink">{preview.modelName}</span> (model{' '}
+              <span className="font-mono text-ink">{preview.model}</span>). Known secrets are
               replaced, but check the text: this cannot catch everything.
             </p>
             {preview.omitted > 0 && (

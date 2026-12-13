@@ -4,12 +4,13 @@ import { ReportTabs } from '../features/report/ReportTabs'
 import { SummaryPanel } from '../features/report/SummaryPanel'
 import { FilterBar } from '../features/run-config/FilterBar'
 import { RunOptionsForm } from '../features/run-config/RunOptionsForm'
+import { SettingsDialog } from '../features/settings/SettingsDialog'
 import { RunControls } from '../features/terminal/RunControls'
 import { StatusBar } from '../features/terminal/StatusBar'
 import { TerminalView } from '../features/terminal/TerminalView'
 import { TrustPrompt } from '../features/workspace/TrustPrompt'
 import { WorkspacePanel } from '../features/workspace/WorkspacePanel'
-import { runStore, useReport, useRun, useWorkspace, workspaceStore } from '../stores'
+import { modelsStore, runStore, useReport, useRun, useWorkspace, workspaceStore } from '../stores'
 import { isActive } from '../stores/run-store'
 
 export function App() {
@@ -22,6 +23,8 @@ export function App() {
   useEffect(() => {
     void workspaceStore.getState().loadRecents()
     void runStore.getState().restore()
+    // The Report tab's model picker needs the list before Settings is ever opened.
+    void modelsStore.getState().load()
   }, [])
 
   // Only the live output is shown next to the options; the results want the room.
@@ -63,6 +66,7 @@ export function App() {
         </main>
       </div>
       <StatusBar />
+      <SettingsDialog />
     </div>
   )
 }

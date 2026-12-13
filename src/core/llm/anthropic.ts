@@ -29,7 +29,7 @@ export function createAnthropicProvider(
   deps: ProviderDeps
 ): Provider {
   if (!apiKey) {
-    throw new PlayRunError('LLM_NOT_CONFIGURED', 'Add an Anthropic API key in explanation settings.')
+    throw new PlayRunError('LLM_NOT_CONFIGURED', 'Add an Anthropic API key in Settings.')
   }
   // Key and address are given, so nothing is taken from the environment or local profiles.
   const client = new Anthropic({

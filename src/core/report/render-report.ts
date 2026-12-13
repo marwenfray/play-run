@@ -45,15 +45,19 @@ img { display: block; max-width: 100%; margin: 8px 0; border: 1px solid #252d3d;
 
 function renderAnalysis(analysis: StoredAnalysis | undefined): string {
   if (!analysis) return ''
-  if (!analysis.ok) {
+  if (!analysis.explanation) {
+    if (!analysis.error) return ''
     return `<div class="explain"><p class="failed">No explanation: ${esc(analysis.error)}</p></div>`
   }
   const { summary, likelyCause, suggestedFix, confidence } = analysis.explanation
+  const failed = analysis.error
+    ? `\n<p class="failed">Last attempt failed: ${esc(analysis.error)}</p>`
+    : ''
   return `<div class="explain">
 <h3>What happened</h3><p>${esc(summary)}</p>
 <h3>Likely cause</h3><p>${esc(likelyCause)}</p>
 <h3>Suggested fix</h3><p>${esc(suggestedFix)}</p>
-<p class="meta">Written by ${esc(analysis.model)} (confidence: ${esc(confidence)}). It may be wrong.</p>
+<p class="meta">Written by ${esc(analysis.model ?? 'a model')} (confidence: ${esc(confidence)}). It may be wrong.</p>${failed}
 </div>`
 }
 

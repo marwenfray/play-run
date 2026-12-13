@@ -31,13 +31,18 @@ const api: PlayRunApi = {
     get: (runId) => ipcRenderer.invoke(CHANNELS.reportGet, { runId }),
     openNative: (runId) => ipcRenderer.invoke(CHANNELS.reportOpenNative, { runId })
   },
+  models: {
+    list: () => ipcRenderer.invoke(CHANNELS.modelsList),
+    save: (model, apiKey) => ipcRenderer.invoke(CHANNELS.modelsSave, { model, apiKey }),
+    delete: (id) => ipcRenderer.invoke(CHANNELS.modelsDelete, { id }),
+    setActive: (id) => ipcRenderer.invoke(CHANNELS.modelsSetActive, { id })
+  },
   llm: {
-    getConfig: () => ipcRenderer.invoke(CHANNELS.llmGetConfig),
-    setConfig: (settings, apiKey) =>
-      ipcRenderer.invoke(CHANNELS.llmSetConfig, { settings, apiKey }),
-    test: () => ipcRenderer.invoke(CHANNELS.llmTest),
-    preview: (runId) => ipcRenderer.invoke(CHANNELS.llmPreview, { runId }),
-    analyze: (runId, digest) => ipcRenderer.invoke(CHANNELS.llmAnalyze, { runId, digest }),
+    test: (modelId) => ipcRenderer.invoke(CHANNELS.llmTest, { modelId }),
+    preview: (runId, modelId, testId) =>
+      ipcRenderer.invoke(CHANNELS.llmPreview, { runId, modelId, testId }),
+    analyze: (runId, modelId, digest, testId) =>
+      ipcRenderer.invoke(CHANNELS.llmAnalyze, { runId, modelId, digest, testId }),
     cancel: () => ipcRenderer.invoke(CHANNELS.llmCancel),
     onProgress: (callback) => subscribe(CHANNELS.llmProgress, callback)
   },
