@@ -1,6 +1,6 @@
 import { type Browser, type Mode } from '../../../../shared/types'
 import { useWorkspace, workspaceStore } from '../../stores'
-import { checkPill, field, optionLabel, pill } from './styles'
+import { check, checkBox, field, optionLabel, segment, segmented } from './styles'
 
 const MODE_LABELS: [Mode, string][] = [
   ['headless', 'Headless'],
@@ -35,14 +35,15 @@ export function RunOptionsForm() {
       : WORKER_CHOICES
 
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule bg-bench px-4 py-2">
-      <div className="flex items-center gap-2" role="group" aria-label="Mode">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-rule bg-panel px-4 py-2">
+      <div className="flex items-center gap-2">
         <span className={optionLabel}>Mode</span>
+        <div className={segmented} role="group" aria-label="Mode">
         {MODE_LABELS.map(([mode, label]) => (
           <button
             key={mode}
             type="button"
-            className={pill}
+            className={segment}
             aria-pressed={settings.mode === mode}
             title={mode === 'ui' ? "Opens Playwright's own window; the run lasts until you close it" : undefined}
             onClick={() => void setSettings({ mode })}
@@ -50,19 +51,20 @@ export function RunOptionsForm() {
             {label}
           </button>
         ))}
+        </div>
       </div>
 
       {projects && projects.length > 0 && (
-        <fieldset className="flex items-center gap-2">
+        <fieldset className="flex items-center gap-3">
           <legend className="sr-only">Projects</legend>
           <span className={optionLabel} title="Leave all off to run every project">
             Projects
           </span>
           {projects.map((project) => (
-            <label key={project} className={checkPill}>
+            <label key={project} className={check}>
               <input
                 type="checkbox"
-                className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                className={checkBox}
                 checked={settings.projects.includes(project)}
                 onChange={(e) => toggle(project, e.target.checked)}
               />
@@ -74,21 +76,23 @@ export function RunOptionsForm() {
 
       {/* Playwright rejects --browser when the config has projects. */}
       {projects && projects.length === 0 && (
-        <div className="flex items-center gap-2" role="group" aria-label="Browser">
+        <div className="flex items-center gap-2">
           <span className={optionLabel} title="Click the chosen one again to use your config">
             Browser
           </span>
+          <div className={segmented} role="group" aria-label="Browser">
           {BROWSER_LABELS.map(([browser, label]) => (
             <button
               key={browser}
               type="button"
-              className={pill}
+              className={segment}
               aria-pressed={settings.browser === browser}
               onClick={() => void setSettings({ browser: settings.browser === browser ? null : browser })}
             >
               {label}
             </button>
           ))}
+          </div>
         </div>
       )}
 

@@ -1,6 +1,6 @@
 import type { SuiteNode } from '../../../../shared/types'
 import { useWorkspace, workspaceStore } from '../../stores'
-import { pill } from './styles'
+import { tagButton } from './styles'
 
 function collectTags(suites: SuiteNode[], tags = new Set<string>()): Set<string> {
   for (const suite of suites) {
@@ -23,7 +23,7 @@ export function TagFilter() {
         <button
           key={tag}
           type="button"
-          className={pill}
+          className={tagButton}
           aria-pressed={grep === tag}
           onClick={() =>
             void workspaceStore.getState().setSettings({ grep: grep === tag ? null : tag })

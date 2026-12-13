@@ -1,9 +1,9 @@
 import { reportStore, useReport, useRun } from '../../stores'
 import type { ReportTab } from '../../stores/report-store'
 
-const tab = 'border-b-2 px-5 py-2 text-[12.5px] transition-colors'
+const tab = 'border-b-2 px-4 py-2 font-condensed text-[13.5px] tracking-wide transition-colors'
 const tone = (selected: boolean) =>
-  selected ? 'border-cue text-cue' : 'border-transparent text-muted hover:text-ink'
+  selected ? 'border-cue font-semibold text-ink' : 'border-transparent text-muted hover:text-ink'
 
 const TABS: { id: ReportTab; label: string }[] = [
   { id: 'output', label: 'Terminal' },
@@ -26,7 +26,7 @@ export function ReportTabs() {
 
   return (
     <div
-      className="flex shrink-0 border-b border-rule bg-panel"
+      className="flex shrink-0 border-b border-rule bg-panel px-2"
       role="tablist"
       aria-label="Run results"
     >

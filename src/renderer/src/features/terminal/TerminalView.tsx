@@ -14,28 +14,29 @@ export function TerminalView() {
       scrollback: 10_000,
       fontSize: 12.5,
       lineHeight: 1.45,
-      fontFamily: "'Cascadia Code', Consolas, 'Fira Mono', monospace",
+      fontFamily: "'Cascadia Mono', 'Cascadia Code', Consolas, 'Fira Mono', monospace",
+      // Matches the console's palette; blue and cyan stay cool so test output keeps its contrast.
       theme: {
-        background: '#0f1117',
-        foreground: '#e2e8f0',
-        cursor: '#0f1117',
-        selectionBackground: '#2b3a5a',
-        black: '#1e2535',
-        red: '#f87171',
-        green: '#22c55e',
-        yellow: '#f59e0b',
-        blue: '#4f8ef7',
-        magenta: '#a78bfa',
-        cyan: '#22d3ee',
-        white: '#e2e8f0',
-        brightBlack: '#64748b',
-        brightRed: '#fca5a5',
-        brightGreen: '#4ade80',
-        brightYellow: '#fbbf24',
-        brightBlue: '#7aa9fa',
-        brightMagenta: '#c4b5fd',
-        brightCyan: '#67e8f9',
-        brightWhite: '#f8fafc'
+        background: '#161513',
+        foreground: '#ece6dc',
+        cursor: '#161513',
+        selectionBackground: '#4a3a22',
+        black: '#2a2723',
+        red: '#ef5a4c',
+        green: '#4cc38a',
+        yellow: '#f2a33a',
+        blue: '#7fa7d9',
+        magenta: '#c99ad6',
+        cyan: '#6cc4c4',
+        white: '#ece6dc',
+        brightBlack: '#7d7467',
+        brightRed: '#ff8a7d',
+        brightGreen: '#7ad9a9',
+        brightYellow: '#ffc56e',
+        brightBlue: '#a6c4ea',
+        brightMagenta: '#dcb8e6',
+        brightCyan: '#97dada',
+        brightWhite: '#faf6ee'
       }
     })
     const fit = new FitAddon()
@@ -45,7 +46,7 @@ export function TerminalView() {
     const observer = new ResizeObserver(() => fit.fit())
     observer.observe(host.current!)
 
-    const hello = () => terminal.write('\x1b[34mPlay Run ready. Pick your options and click Run tests.\x1b[0m\r\n')
+    const hello = () => terminal.write('\x1b[33mPlay Run on standby. Pick your options and click Run tests.\x1b[0m\r\n')
     hello()
     const stopOutput = window.playRun.run.onOutput(({ chunk }) => terminal.write(chunk))
     const stopWatching = runStore.subscribe((state, previous) => {

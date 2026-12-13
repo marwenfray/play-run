@@ -4,7 +4,7 @@ export function TrustPrompt() {
   const workspace = useWorkspace((s) => s.workspace)
   if (!workspace || workspace.trusted) return null
   return (
-    <section className="border-b border-rule bg-panel p-4" aria-labelledby="trust-title">
+    <section className="border-b border-rule border-l-4 border-l-cue bg-panel p-4" aria-labelledby="trust-title">
       <h2 id="trust-title" className="text-base font-semibold">
         Do you trust this folder?
       </h2>
@@ -14,7 +14,7 @@ export function TrustPrompt() {
         account. Only trust code you know.
       </p>
       <button
-        className="mt-3 rounded-md bg-cue px-3 py-1.5 font-semibold text-white hover:bg-cue-strong"
+        className="mt-3 rounded-sm bg-cue px-3 py-1.5 font-semibold text-on-cue hover:bg-cue-strong"
         onClick={() => void workspaceStore.getState().trust()}
       >
         Trust folder

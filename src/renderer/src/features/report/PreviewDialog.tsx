@@ -3,7 +3,7 @@ import { reportStore, useReport } from '../../stores'
 import { primaryButton, quietButton } from '../run-config/styles'
 
 const block =
-  'rounded border border-rule bg-bench p-2 font-mono text-xs whitespace-pre-wrap break-words'
+  'rounded-sm border border-rule bg-bench p-2 font-mono text-xs whitespace-pre-wrap break-words'
 
 /** Shows exactly what will leave this computer, and where to, before it does. */
 export function PreviewDialog() {
@@ -21,14 +21,14 @@ export function PreviewDialog() {
     <dialog
       ref={dialog}
       aria-labelledby="preview-title"
-      className="m-auto max-h-[85vh] w-[min(46rem,90vw)] flex-col rounded-lg border border-rule bg-panel p-0 text-ink backdrop:bg-black/60 open:flex"
+      className="m-auto max-h-[85vh] w-[min(46rem,90vw)] flex-col rounded-md border border-rule border-t-2 border-t-cue bg-panel p-0 text-ink shadow-2xl shadow-black/60 backdrop:bg-black/70 open:flex"
       // Escape closes the dialog, which counts as not sending.
       onClose={() => preview && dismissPreview()}
     >
       {preview && (
         <>
           <div className="px-4 pt-3">
-            <h2 id="preview-title" className="text-base font-semibold">
+            <h2 id="preview-title" className="font-condensed text-lg font-semibold tracking-wide">
               Send {count} {count === 1 ? 'failure' : 'failures'} to be explained?
             </h2>
             <p className="text-muted">

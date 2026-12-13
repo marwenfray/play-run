@@ -31,7 +31,7 @@ export function ReportPanel() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-rule px-4 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-rule bg-panel px-4 py-2">
         <ModelPicker disabled={progress !== null} />
         <button
           type="button"
@@ -46,7 +46,7 @@ export function ReportPanel() {
             Stop explaining
           </button>
         )}
-        <p className="text-muted" role="status">
+        <p className="ml-1 text-muted tabular-nums" role="status">
           {summary}
         </p>
         <span className="ml-auto" />

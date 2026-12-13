@@ -92,9 +92,10 @@ test('explains failures only after a preview, and survives the model failing', a
     await page.getByRole('tab', { name: 'Results Summary' }).click()
     const summary = page.getByTestId('results-summary')
     await expect(summary.locator('dd', { hasText: /^1$/ }).first()).toBeVisible()
-    await expect(summary.getByText('Elapsed Time')).toBeVisible()
-    await expect(summary.getByText('Total Test Time')).toBeVisible()
+    await expect(summary.getByText('Elapsed time')).toBeVisible()
+    await expect(summary.getByText('Total test time')).toBeVisible()
     await expect(summary.getByRole('cell', { name: 'failed', exact: true })).toBeVisible()
+    await shot('summary.png')
     await page.getByRole('tab', { name: 'HTML Report' }).click()
 
     // The local report is complete: nothing is hidden from the user on their own screen.

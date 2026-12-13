@@ -15,7 +15,7 @@ export function ModelPicker({ disabled }: { disabled: boolean }) {
   }
   return (
     <label className="flex items-center gap-2">
-      <span className="text-muted">Model</span>
+      <span className="text-xs text-muted">Model</span>
       <select
         aria-label="Model"
         className={`${field} max-w-56`}

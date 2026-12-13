@@ -10,19 +10,22 @@ export function formatDuration(ms: number): string {
 }
 
 const outcomeTone: Record<Outcome, string> = {
-  passed: 'bg-pass/15 text-pass',
-  failed: 'bg-fail/15 text-fail',
-  flaky: 'bg-warn/15 text-warn',
-  skipped: 'bg-muted/15 text-muted'
+  passed: 'text-pass',
+  failed: 'text-fail',
+  flaky: 'text-warn',
+  skipped: 'text-muted'
 }
 
-function Card(props: { label: string; value: string | number; tone?: string; small?: boolean }) {
+/** One readout on the strip: a big figure over its name, like a meter on a panel. */
+function Readout(props: { label: string; value: string | number; tone?: string; small?: boolean }) {
   return (
-    <div className="rounded-lg border border-rule bg-panel p-4 text-center">
-      <dd className={`${props.small ? 'text-2xl' : 'text-3xl'} leading-none font-bold ${props.tone ?? ''}`}>
+    <div className="flex flex-col-reverse gap-1 px-5 py-3 first:pl-0">
+      <dt className="text-xs text-muted">{props.label}</dt>
+      <dd
+        className={`font-condensed ${props.small ? 'text-2xl' : 'text-[34px]'} leading-none font-semibold tabular-nums ${props.tone ?? ''}`}
+      >
         {props.value}
       </dd>
-      <dt className="mt-1.5 text-[11px] tracking-wide text-muted uppercase">{props.label}</dt>
     </div>
   )
 }
@@ -48,14 +51,14 @@ export function SummaryPanel() {
   const { summary } = view
   return (
     <div className="min-h-0 flex-1 overflow-auto p-5" data-testid="results-summary">
-      <dl className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(108px,1fr))] gap-3">
-        <Card label="Total" value={summary.total} tone="text-cue" />
-        <Card label="Passed" value={summary.counts.passed} tone="text-pass" />
-        <Card label="Failed" value={summary.counts.failed} tone="text-fail" />
-        <Card label="Flaky" value={summary.counts.flaky} tone="text-warn" />
-        <Card label="Skipped" value={summary.counts.skipped} tone="text-warn" />
-        <Card label="Elapsed Time" value={formatDuration(summary.elapsedMs)} small />
-        <Card label="Total Test Time" value={formatDuration(summary.testTimeMs)} small />
+      <dl className="mb-6 flex flex-wrap items-end divide-x divide-rule border-b border-rule pb-2">
+        <Readout label="Total" value={summary.total} />
+        <Readout label="Passed" value={summary.counts.passed} tone="text-pass" />
+        <Readout label="Failed" value={summary.counts.failed} tone="text-fail" />
+        <Readout label="Flaky" value={summary.counts.flaky} tone="text-warn" />
+        <Readout label="Skipped" value={summary.counts.skipped} tone="text-muted" />
+        <Readout label="Elapsed time" value={formatDuration(summary.elapsedMs)} small />
+        <Readout label="Total test time" value={formatDuration(summary.testTimeMs)} small />
       </dl>
 
       {summary.rows.length === 0 ? (
@@ -63,7 +66,7 @@ export function SummaryPanel() {
       ) : (
         <table className="w-full border-collapse text-[12.5px]">
           <thead>
-            <tr className="text-left text-[11px] tracking-wide text-muted uppercase">
+            <tr className="text-left text-xs text-muted">
               <th className="border-b border-rule px-3 py-2 font-semibold">Test</th>
               <th className="border-b border-rule px-3 py-2 font-semibold">Project</th>
               <th className="border-b border-rule px-3 py-2 font-semibold">File</th>
@@ -76,15 +79,18 @@ export function SummaryPanel() {
               <tr key={row.id} className="hover:bg-hover">
                 <td className="border-b border-rule px-3 py-2 break-words">{row.title}</td>
                 <td className="border-b border-rule px-3 py-2 text-muted">{row.project}</td>
-                <td className="border-b border-rule px-3 py-2 break-all text-muted">{row.file}</td>
+                <td className="border-b border-rule px-3 py-2 font-mono text-xs break-all text-muted">
+                  {row.file}
+                </td>
                 <td className="border-b border-rule px-3 py-2">
                   <span
-                    className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${outcomeTone[row.outcome]}`}
+                    className={`inline-flex items-center gap-1.5 text-xs font-semibold ${outcomeTone[row.outcome]}`}
                   >
+                    <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
                     {row.outcome}
                   </span>
                 </td>
-                <td className="border-b border-rule px-3 py-2 whitespace-nowrap text-muted">
+                <td className="border-b border-rule px-3 py-2 whitespace-nowrap text-muted tabular-nums">
                   {(row.durationMs / 1000).toFixed(2)} s
                 </td>
               </tr>

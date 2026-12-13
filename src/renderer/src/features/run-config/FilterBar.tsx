@@ -10,13 +10,13 @@ export function FilterBar() {
   const { setSettings } = workspaceStore.getState()
 
   return (
-    <div key={workspaceId} className="flex flex-col gap-2.5 border-b border-rule bg-panel px-4 py-3">
+    <div key={workspaceId} className="flex flex-col gap-3 border-b border-rule bg-panel px-4 pt-1 pb-3">
       <PresetPicker />
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-44 flex-1 flex-col gap-1">
           <span className="text-xs text-muted">Only tests matching (grep or @tag)</span>
           <input
-            className={field}
+            className={`${field} font-mono text-[13px]`}
             type="text"
             maxLength={500}
             placeholder="All tests"
@@ -27,7 +27,7 @@ export function FilterBar() {
         <label className="flex min-w-44 flex-1 flex-col gap-1">
           <span className="text-xs text-muted">Exclude tests matching</span>
           <input
-            className={field}
+            className={`${field} font-mono text-[13px]`}
             type="text"
             maxLength={500}
             placeholder="Nothing"

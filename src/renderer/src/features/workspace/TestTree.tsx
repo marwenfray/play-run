@@ -3,8 +3,8 @@ import type { RunTarget, SuiteNode } from '../../../../shared/types'
 import { useWorkspace, workspaceStore } from '../../stores'
 
 const row =
-  'flex min-w-0 flex-1 items-center truncate rounded px-1.5 py-0.5 text-left transition-colors ' +
-  'hover:bg-hover aria-pressed:bg-cue/15 aria-pressed:text-cue'
+  'flex min-w-0 flex-1 items-center truncate border-l-2 border-transparent px-1.5 py-0.5 text-left transition-colors ' +
+  'hover:bg-hover aria-pressed:border-cue aria-pressed:bg-cue/10 aria-pressed:text-cue'
 
 /** A row that picks a file or a test. Ctrl (or Cmd) adds to the selection instead of replacing it. */
 function Pick({ target, children, title }: { target: RunTarget; children: React.ReactNode; title?: string }) {
@@ -46,7 +46,7 @@ function Tests({ suite }: { suite: SuiteNode }) {
           <Pick target={{ file: suite.file, line: test.line }} title={`${suite.file}:${test.line}`}>
             <span className="truncate text-xs">{test.title}</span>
             {test.tags.map((tag) => (
-              <span key={tag} className="ml-1.5 shrink-0 text-xs text-cue">
+              <span key={tag} className="ml-1.5 shrink-0 font-mono text-[11px] text-muted">
                 @{tag}
               </span>
             ))}
@@ -83,7 +83,7 @@ function File({ suite }: { suite: SuiteNode }) {
       <div className="flex items-center">
         <Arrow open={open} onToggle={() => setOpen(!open)} />
         <Pick target={{ file: suite.file, line: null }} title={suite.file}>
-          {suite.title}
+          <span className="truncate font-mono text-[12.5px]">{suite.title}</span>
         </Pick>
       </div>
       {open && <Tests suite={suite} />}

@@ -1,21 +1,28 @@
 @import 'tailwindcss';
 @import '@xterm/xterm/css/xterm.css';
 
+/*
+ * A stage manager's console: warm graphite equipment, one amber cue colour,
+ * and lamps that say where the run stands.
+ */
 @theme {
-  --color-bench: #0f1117;
-  --color-panel: #161b27;
-  --color-rule: #252d3d;
-  --color-hover: #1e2535;
-  --color-ink: #e2e8f0;
-  --color-muted: #8190a6;
-  /* The accent. Run, the active tab and the focus ring. */
-  --color-cue: #4f8ef7;
-  --color-cue-strong: #3b7de8;
-  --color-pass: #22c55e;
-  --color-fail: #ef4444;
-  --color-warn: #f59e0b;
-  --font-sans: 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'Cascadia Code', Consolas, 'Fira Mono', monospace;
+  --color-bench: #161513;
+  --color-panel: #1f1d1a;
+  --color-rule: #34302a;
+  --color-hover: #2a2723;
+  --color-ink: #ece6dc;
+  --color-muted: #9a9184;
+  /* The cue. Run, the selected choice and the focus ring. */
+  --color-cue: #f2a33a;
+  --color-cue-strong: #ffb950;
+  --color-on-cue: #1d1406;
+  --color-pass: #4cc38a;
+  --color-fail: #ef5a4c;
+  --color-warn: #e8cf6a;
+  /* Bahnschrift ships with Windows: DIN lettering, like an equipment panel. */
+  --font-sans: Bahnschrift, 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
+  --font-condensed: 'Bahnschrift SemiCondensed', Bahnschrift, 'DIN Condensed', 'Segoe UI', sans-serif;
+  --font-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, 'Fira Mono', monospace;
 }
 
 :root {
@@ -41,16 +48,49 @@ button {
   @apply cursor-pointer disabled:cursor-not-allowed disabled:opacity-40;
 }
 
+/* The cue light. A lamp lit in its colour glows; one on standby is dim. */
+.lamp {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--lamp) 35%, var(--color-bench));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lamp) 55%, transparent);
+}
+.lamp[data-lit] {
+  background: var(--lamp);
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--lamp) 22%, transparent),
+    0 0 12px color-mix(in oklab, var(--lamp) 70%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* One flash when the run goes, not a loop. */
+  .lamp[data-go] {
+    animation: go 900ms ease-out 1;
+  }
+}
+@keyframes go {
+  0% {
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--lamp) 22%, transparent),
+      0 0 0 0 color-mix(in oklab, var(--lamp) 80%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 0 3px color-mix(in oklab, var(--lamp) 22%, transparent),
+      0 0 0 14px transparent;
+  }
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
   background: var(--color-rule);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-muted);

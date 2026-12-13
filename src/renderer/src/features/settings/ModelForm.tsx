@@ -50,10 +50,10 @@ export function ModelForm({ saved, canStoreKey }: { saved: ModelView | null; can
         void save(input, apiKey).then((id) => id && setKey(''))
       }}
     >
-      <h3 className="font-semibold">{saved ? `Edit ${saved.name}` : 'Add a model'}</h3>
+      <h3 className="font-condensed text-[15px] font-semibold tracking-wide">{saved ? `Edit ${saved.name}` : 'Add a model'}</h3>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className={label}>
-          <span className="text-muted">Provider</span>
+          <span className="text-xs text-muted">Provider</span>
           <select
             className={field}
             value={preset.id}
@@ -67,7 +67,7 @@ export function ModelForm({ saved, canStoreKey }: { saved: ModelView | null; can
           </select>
         </label>
         <label className={label}>
-          <span className="text-muted">Model</span>
+          <span className="text-xs text-muted">Model</span>
           <input
             className={`${field} font-mono`}
             list={suggestions}
@@ -83,7 +83,7 @@ export function ModelForm({ saved, canStoreKey }: { saved: ModelView | null; can
           </datalist>
         </label>
         <label className={label}>
-          <span className="text-muted">Name</span>
+          <span className="text-xs text-muted">Name</span>
           <input
             className={field}
             maxLength={60}
@@ -94,7 +94,7 @@ export function ModelForm({ saved, canStoreKey }: { saved: ModelView | null; can
         </label>
         {preset.provider === 'openai' && (
           <label className={label}>
-            <span className="text-muted">Server URL</span>
+            <span className="text-xs text-muted">Server URL</span>
             <input
               className={`${field} font-mono`}
               placeholder="https://… or http://localhost:…"
@@ -105,7 +105,7 @@ export function ModelForm({ saved, canStoreKey }: { saved: ModelView | null; can
         )}
         {preset.key !== 'none' && (
           <label className={label}>
-            <span className="text-muted">
+            <span className="text-xs text-muted">
               API key{preset.key === 'optional' ? ' (if the server needs one)' : ''}
             </span>
             <input
