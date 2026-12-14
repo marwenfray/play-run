@@ -9,6 +9,7 @@ const failed = (patch: Partial<ReportTest> = {}): ReportTest => ({
   error: { message: 'Timeout exceeded', stack: 'at C:\\Users\\sam\\shop\\a.spec.ts:6', snippet: '> 6 | click()' },
   steps: [{ title: 'open', durationMs: 4, failed: false }, { title: 'pay', durationMs: 9, failed: true }],
   attachments: [{ name: 'screenshot', contentType: 'image/png', path: 'C:\\Users\\sam\\MARKER.png' }],
+  attempts: [],
   ...patch
 })
 const report = (tests: ReportTest[]): RunReport => ({

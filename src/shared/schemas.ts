@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { presetById } from './model-presets'
-import { BROWSERS, MODES } from './types'
+import { BROWSERS, MODES, THEMES } from './types'
 
 const id = z.string().min(1).max(64)
 
@@ -104,6 +104,7 @@ export const modelSetActiveSchema = z.object({ id: z.uuid().nullable() })
 
 // A run id names a folder, so only the exact shape the app creates is accepted.
 export const reportRunSchema = z.object({ runId: z.uuid() })
+export const themeSetSchema = z.object({ theme: z.enum(THEMES) })
 export const llmPreviewSchema = z.object({
   runId: z.uuid(),
   modelId: z.uuid(),

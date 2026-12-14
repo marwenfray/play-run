@@ -44,10 +44,11 @@ npm run dev
 1. Select **Open folder** and choose a folder that contains a `playwright.config` file.
 2. **Trust the folder.** Listing and running tests executes its code, so only trust
    projects you would run yourself.
-3. In the bar under the title, choose the mode, projects (or a browser) and workers. Add filters if you want.
+3. Under the title, choose the mode, projects (or a browser) and workers. Add filters if you want.
+   The title bar sums up these options in words; click it to fold the options away.
 4. Optionally pick tests in the list on the left (see below).
 5. Select **Run tests**, and **Cancel** to stop.
-6. When the run ends, open the **HTML Report** or **Results Summary** tab.
+6. When the run ends, the **Run** tab shows the timeline, and the **Report** tab the full report.
 
 Runs started in Play Run use the `list`, `json` and `html` reporters in place of the
 ones in your config. Results are kept in the app's data folder, not in your project.
@@ -62,7 +63,7 @@ apply on top of them.
 
 ### Run options and presets
 
-- **Mode:** **Headless** and **Headed** run in the terminal tab. **UI Mode** opens
+- **Mode:** **Headless** and **Headed** show their output on the **Run** tab. **UI Mode** opens
   Playwright's own window, and the run lasts until you close it, so there is usually no
   report afterwards.
 - **Browser:** **All**, **Chromium**, **Firefox** or **WebKit**, for projects whose config
@@ -77,10 +78,25 @@ as a `.env` file loaded with `dotenv`, works as it does on the command line.
 
 ### Reports
 
-The **Results Summary** tab shows the counts, the elapsed time and the total test time,
-and one line per test. The **HTML Report** tab shows failures first, then flaky, passed and skipped tests.
+The title bar shows how the last run went, such as `2 of 6 failed · 2.3 s`, and the test list
+marks each file and test with its last result.
+
+The **Run** tab shows the terminal while tests run. When the run ends it shows a timeline:
+one lane per worker, each test placed when it started and as wide as it took, so slow tests
+and idle workers stand out. Failed tests are hatched and marked ✕, flaky ◐, passed ✓, and
+skipped ○, so results do not depend on colour. Retries are joined by a dotted line. Click a
+test, or use the arrow keys, to see its error and code; **F** jumps to the next failure. From
+there, **Explain this**, **Show in report** and **Run this test**. The terminal output stays
+in the **Terminal** drawer under the timeline.
+
+The **Report** tab shows failures first, then flaky, passed and skipped tests.
 **Open Playwright report** opens Playwright's own report in your browser. Only the
 latest run can be opened in the app, and a cancelled run may have no report.
+
+### Theme
+
+**Settings** has a **Theme** choice: **Same as Windows**, **Light** or **Dark**. The report
+follows it; the terminal and code stay dark in both.
 
 ## Failure explanations
 
@@ -109,7 +125,7 @@ or server removes its key.
 
 ### Explaining failures
 
-On the **HTML Report** tab, choose a model in the **Model** list. The failures list next to
+On the **Report** tab, choose a model in the **Model** list. The failures list next to
 the report has **Explain this** on each failed test; **Explain all failures** does every
 one not explained yet, up to 10 at a time. **Explain again** asks for a new answer; if that
 attempt fails, the previous answer stays and the error is shown under it. Click a failure's

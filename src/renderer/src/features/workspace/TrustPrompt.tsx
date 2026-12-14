@@ -14,7 +14,7 @@ export function TrustPrompt() {
         account. Only trust code you know.
       </p>
       <button
-        className="mt-3 rounded-sm bg-cue px-3 py-1.5 font-semibold text-on-cue hover:bg-cue-strong"
+        className="mt-3 rounded bg-cue px-3 py-1.5 font-semibold text-on-cue hover:bg-cue-strong"
         onClick={() => void workspaceStore.getState().trust()}
       >
         Trust folder

@@ -2,7 +2,8 @@ import { createStore, type StoreApi } from 'zustand/vanilla'
 import type { LlmProgressEvent, PlayRunApi } from '../../../shared/ipc'
 import type { LlmPreview, ReportView } from '../../../shared/report'
 
-export type ReportTab = 'output' | 'report' | 'summary'
+/** Run: the timeline, details and terminal. Report: the full HTML report. */
+export type ReportTab = 'run' | 'report'
 
 export type ReportState = {
   tab: ReportTab
@@ -15,14 +16,20 @@ export type ReportState = {
   sending: string[]
   /** The failure the report should scroll to; seq lets the same one be asked for again. */
   focusTest: { testId: string; seq: number } | null
+  /** The test whose details the Run view shows. */
+  selected: string | null
+  /** Whether the terminal drawer is open once results are in. */
+  terminalOpen: boolean
   error: string | null
   notice: string | null
-  showOutput(): void
-  /** Switches tab without loading anything, for when no run has finished. */
-  showTab(tab: ReportTab): void
+  showRun(): void
   showReport(runId: string): Promise<void>
-  showSummary(runId: string): Promise<void>
+  /** Loads a finished run without leaving the tab the user is on. */
+  loadRun(runId: string): Promise<void>
+  select(testId: string | null): void
+  toggleTerminal(): void
   openNative(): Promise<void>
+  /** Opens the Report tab at that test. */
   showTest(testId: string): void
   /** Previews one failure, or with null every failure not yet explained. */
   requestPreview(testId: string | null): Promise<void>
@@ -33,13 +40,15 @@ export type ReportState = {
 }
 
 const closed = {
-  tab: 'output' as const,
+  tab: 'run' as ReportTab,
   runId: null,
   view: null,
   preview: null,
   progress: null,
   sending: [],
   focusTest: null,
+  selected: null,
+  terminalOpen: false,
   error: null,
   notice: null
 }
@@ -52,7 +61,7 @@ export function createReportStore(api: PlayRunApi, models: ModelLink) {
     const stillOn = (runId: string) => get().runId === runId
 
     async function open(tab: ReportTab, runId: string): Promise<void> {
-      if (!stillOn(runId)) set({ ...closed, runId })
+      if (!stillOn(runId)) set({ ...closed, tab: get().tab, runId })
       set({ tab })
       await load(runId)
     }
@@ -60,17 +69,25 @@ export function createReportStore(api: PlayRunApi, models: ModelLink) {
     async function load(runId: string): Promise<void> {
       const result = await api.report.get(runId)
       if (!stillOn(runId)) return
-      if (result.ok) set({ view: result.data })
-      else set({ view: null, error: result.error.message })
+      if (!result.ok) {
+        set({ view: null, error: result.error.message })
+        return
+      }
+      const { rows } = result.data.summary
+      // Keep a choice that is still there; otherwise start on the first failure.
+      const kept = rows.some((row) => row.id === get().selected) ? get().selected : null
+      const selected = kept ?? rows.find((row) => row.outcome === 'failed')?.id ?? rows[0]?.id ?? null
+      set({ view: result.data, selected })
     }
 
     return {
       ...closed,
 
-      showOutput: () => set({ tab: 'output' }),
-      showTab: (tab) => set({ tab }),
+      showRun: () => set({ tab: 'run' }),
       showReport: (runId) => open('report', runId),
-      showSummary: (runId) => open('summary', runId),
+      loadRun: (runId) => open(get().tab, runId),
+      select: (selected) => set({ selected }),
+      toggleTerminal: () => set({ terminalOpen: !get().terminalOpen }),
 
       async openNative() {
         const { runId } = get()
@@ -79,7 +96,8 @@ export function createReportStore(api: PlayRunApi, models: ModelLink) {
         if (!result.ok) set({ error: result.error.message })
       },
 
-      showTest: (testId) => set({ focusTest: { testId, seq: (get().focusTest?.seq ?? 0) + 1 } }),
+      showTest: (testId) =>
+        set({ tab: 'report', focusTest: { testId, seq: (get().focusTest?.seq ?? 0) + 1 } }),
 
       async requestPreview(testId) {
         const { runId } = get()
@@ -152,11 +170,14 @@ export function createReportStore(api: PlayRunApi, models: ModelLink) {
 /** A report belongs to one run of one project, so either changing closes it. */
 export function followRuns(
   report: StoreApi<ReportState>,
-  run: StoreApi<{ generation: number }>,
+  run: StoreApi<{ generation: number; status: string; runId: string | null }>,
   workspace: StoreApi<{ workspace: { id: string } | null }>
 ): void {
   run.subscribe((state, previous) => {
     if (state.generation !== previous.generation) report.getState().reset()
+    // The results are the point of a run, so they load as soon as it ends.
+    const ended = state.status === 'passed' || state.status === 'failed'
+    if (ended && state.status !== previous.status && state.runId) void report.getState().loadRun(state.runId)
   })
   workspace.subscribe((state, previous) => {
     if (state.workspace?.id !== previous.workspace?.id) report.getState().reset()

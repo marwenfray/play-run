@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
-import type { ModelView } from '../../../../shared/types'
-import { modelsStore, useModels } from '../../stores'
-import { quietButton } from '../run-config/styles'
+import { THEMES, type ModelView } from '../../../../shared/types'
+import { modelsStore, themeStore, useModels, useTheme } from '../../stores'
+import { quietButton, segment, segmented } from '../run-config/styles'
+
+const THEME_LABELS = { system: 'Same as Windows', light: 'Light', dark: 'Dark' }
 import { ModelForm } from './ModelForm'
 
 /** Where a model sends data, in words: "this computer" for a local server. */
@@ -20,6 +22,7 @@ export function SettingsDialog() {
   const view = useModels((s) => s.view)
   const editingId = useModels((s) => s.editingId)
   const error = useModels((s) => s.error)
+  const theme = useTheme((s) => s.theme)
   const dialog = useRef<HTMLDialogElement>(null)
   const { closeSettings, edit, remove } = modelsStore.getState()
 
@@ -34,12 +37,12 @@ export function SettingsDialog() {
     <dialog
       ref={dialog}
       aria-labelledby="settings-title"
-      className="m-auto max-h-[85vh] w-[min(44rem,92vw)] flex-col rounded-md border border-rule border-t-2 border-t-cue bg-panel p-0 text-ink shadow-2xl shadow-black/60 backdrop:bg-black/70 open:flex"
+      className="m-auto max-h-[85vh] w-[min(44rem,92vw)] flex-col rounded-lg border border-rule bg-bench p-0 text-ink shadow-2xl shadow-black/30 backdrop:bg-black/50 open:flex"
       // Escape closes it too; the browser returns focus to the Settings button.
       onClose={() => open && closeSettings()}
     >
       <div className="flex items-center gap-2 border-b border-rule px-4 py-3">
-        <h2 id="settings-title" className="font-condensed text-lg font-semibold tracking-wide">
+        <h2 id="settings-title" className="font-condensed text-lg font-semibold">
           Settings
         </h2>
         <span className="flex-1" />
@@ -48,8 +51,24 @@ export function SettingsDialog() {
         </button>
       </div>
       <div className="flex min-h-0 flex-col gap-3 overflow-auto px-4 py-3">
+        <div className="flex items-center gap-3 border-b border-rule pb-3">
+          <h3 className="font-condensed text-[15px] font-semibold">Theme</h3>
+          <div className={segmented} role="group" aria-label="Theme">
+            {THEMES.map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                className={segment}
+                aria-pressed={theme === choice}
+                onClick={() => themeStore.getState().setTheme(choice)}
+              >
+                {THEME_LABELS[choice]}
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="flex items-center gap-2">
-          <h3 className="font-condensed text-[15px] font-semibold tracking-wide">AI models</h3>
+          <h3 className="font-condensed text-[15px] font-semibold">AI models</h3>
           <span className="flex-1" />
           <button
             type="button"
@@ -68,7 +87,7 @@ export function SettingsDialog() {
           <p className="text-muted">No models yet. Add one to explain failures.</p>
         )}
         {view && view.models.length > 0 && (
-          <ul aria-label="Saved models" className="flex flex-col divide-y divide-rule rounded-sm border border-rule bg-bench">
+          <ul aria-label="Saved models" className="flex flex-col divide-y divide-rule rounded border border-rule bg-bench">
             {view.models.map((model) => (
               <li key={model.id} className="flex items-center gap-3 px-3 py-2">
                 <div className="min-w-0 flex-1">

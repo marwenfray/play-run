@@ -1,5 +1,15 @@
 export type Outcome = 'passed' | 'failed' | 'flaky' | 'skipped'
 
+/** One try at a test. A retried test has several. */
+export type Attempt = {
+  /** ISO time, or null when the results did not say. */
+  startedAt: string | null
+  durationMs: number
+  /** Which parallel worker slot ran it, from 0. */
+  lane: number
+  status: 'passed' | 'failed' | 'skipped'
+}
+
 export type ReportTest = {
   id: string
   titlePath: string[]
@@ -12,6 +22,7 @@ export type ReportTest = {
   error: { message: string; stack: string; snippet: string } | null
   steps: { title: string; durationMs: number; failed: boolean }[]
   attachments: { name: string; contentType: string; path: string | null }[]
+  attempts: Attempt[]
 }
 
 export type RunReport = {
@@ -47,17 +58,31 @@ export type Payload = {
   omitted: number
 }
 
-/** One line of the results table. */
+/** An attempt placed on the run's timeline. */
+export type TimelineAttempt = {
+  /** From the start of the run. */
+  startMs: number
+  durationMs: number
+  lane: number
+  /** How to show it: a failed try of a flaky test is "failed", its passing retry "flaky". */
+  outcome: Outcome
+}
+
+/** One test of the run, as the Run view shows it. */
 export type SummaryRow = {
   id: string
   title: string
   file: string
+  line: number
   project: string
   outcome: Outcome
   durationMs: number
+  retries: number
+  error: ReportTest['error']
+  attempts: TimelineAttempt[]
 }
 
-/** The numbers behind the Results Summary tab. */
+/** The numbers behind the Run view. */
 export type ReportSummary = {
   total: number
   counts: Record<Outcome, number>
@@ -65,6 +90,8 @@ export type ReportSummary = {
   elapsedMs: number
   /** All the tests' own times added up; larger than elapsed when workers run in parallel. */
   testTimeMs: number
+  /** How many worker lanes the timeline needs. */
+  lanes: number
   rows: SummaryRow[]
 }
 

@@ -21,6 +21,7 @@ export const reportView = (patch: Partial<ReportView> = {}): ReportView => ({
     counts: { passed: 0, failed: 0, flaky: 0, skipped: 0 },
     elapsedMs: 0,
     testTimeMs: 0,
+    lanes: 0,
     rows: []
   },
   ...patch
@@ -67,6 +68,9 @@ export function fakeApi() {
   const progressListeners: ((event: LlmProgressEvent) => void)[] = []
   const statusListeners: ((event: RunStatusEvent) => void)[] = []
   const api = {
+    theme: {
+      set: vi.fn<PlayRunApi['theme']['set']>(async () => ok(null))
+    },
     preset: {
       list: vi.fn<PlayRunApi['preset']['list']>(async () => ok(workspaceSettings())),
       save: vi.fn<PlayRunApi['preset']['save']>(async () => ok(workspaceSettings())),

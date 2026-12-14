@@ -14,6 +14,8 @@ const resultSchema = z.object({
   status: z.string().optional(),
   duration: z.number().default(0),
   retry: z.number().default(0),
+  startTime: z.string().optional(),
+  parallelIndex: z.number().int().min(0).max(1000).default(0),
   error: errorSchema.optional(),
   errors: z.array(errorSchema).default([]),
   steps: z
@@ -119,6 +121,12 @@ function toTest(
       name: attachment.name,
       contentType: attachment.contentType,
       path: attachment.path ?? null
+    })),
+    attempts: test.results.map((result) => ({
+      startedAt: result.startTime ?? null,
+      durationMs: result.duration,
+      lane: result.parallelIndex,
+      status: result.status === 'passed' ? 'passed' : result.status === 'skipped' ? 'skipped' : 'failed'
     }))
   }
 }

@@ -61,6 +61,24 @@ describe('parseResults', () => {
     })
   })
 
+  it('keeps every attempt with its start, worker lane and status', () => {
+    expect(byTitle('pays').attempts).toEqual([
+      { startedAt: '2026-12-08T18:10:33.621Z', durationMs: expect.any(Number), lane: 0, status: 'failed' },
+      { startedAt: '2026-12-08T18:10:37.173Z', durationMs: expect.any(Number), lane: 0, status: 'failed' }
+    ])
+    expect(byTitle('wobbles').attempts.map((a) => a.status)).toEqual(['failed', 'passed'])
+    expect(byTitle('later').attempts.map((a) => a.status)).toEqual(['skipped'])
+  })
+
+  it('reads a missing start time or lane as unknown, not as an error', () => {
+    const json = sample()
+    const result = json.suites[0].suites[0].specs[0].tests[0].results[0]
+    delete result.startTime
+    delete result.parallelIndex
+    const pays = parseResults(json).tests.find((t) => t.titlePath.at(-1) === 'pays')!
+    expect(pays.attempts[0]).toMatchObject({ startedAt: null, lane: 0 })
+  })
+
   it('keeps top-level errors', () => {
     const json = { ...sample(), suites: [], errors: [{ message: '\u001b[31mbad config\u001b[39m' }] }
     expect(parseResults(json).errors).toEqual(['bad config'])

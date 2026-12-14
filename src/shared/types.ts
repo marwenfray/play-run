@@ -22,6 +22,10 @@ export const MODES = ['headless', 'headed', 'ui'] as const
 /** Headless and headed run in the terminal; ui opens Playwright's own window. */
 export type Mode = (typeof MODES)[number]
 
+export const THEMES = ['system', 'light', 'dark'] as const
+/** System follows the Windows setting. */
+export type Theme = (typeof THEMES)[number]
+
 export type RunOptions = {
   projects: string[]
   workers: number | null

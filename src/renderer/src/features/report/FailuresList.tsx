@@ -13,7 +13,7 @@ export function FailuresList({ failed, canExplain }: { failed: FailureEntry[]; c
       aria-label="Failures"
       className="flex w-72 shrink-0 flex-col overflow-auto border-r border-rule bg-panel"
     >
-      <h3 className="flex items-baseline gap-2 px-4 pt-3 pb-2 font-condensed text-[13px] font-semibold tracking-wide text-muted">
+      <h3 className="flex items-baseline gap-2 px-4 pt-3 pb-2 font-condensed text-xs font-semibold text-muted">
         Failures
         <span className="text-fail tabular-nums">{failed.length}</span>
       </h3>

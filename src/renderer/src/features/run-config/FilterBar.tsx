@@ -10,7 +10,7 @@ export function FilterBar() {
   const { setSettings } = workspaceStore.getState()
 
   return (
-    <div key={workspaceId} className="flex flex-col gap-3 border-b border-rule bg-panel px-4 pt-1 pb-3">
+    <div key={workspaceId} className="flex flex-col gap-3 px-5 pt-1 pb-3">
       <PresetPicker />
       <div className="flex flex-wrap items-end gap-3">
         <label className="flex min-w-44 flex-1 flex-col gap-1">

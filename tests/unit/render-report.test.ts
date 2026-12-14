@@ -10,7 +10,7 @@ const test = (patch: Partial<ReportTest> = {}): ReportTest => ({
   id: 't1', titlePath: ['a.spec.ts', 'pays'], project: 'alpha', file: 'a.spec.ts', line: 3,
   outcome: 'failed', durationMs: 1200, retries: 0,
   error: { message: 'Timeout 1000ms exceeded', stack: 'at a.spec.ts:6', snippet: '> 6 | click()' },
-  steps: [{ title: 'pay', durationMs: 1000, failed: true }], attachments: [], ...patch
+  steps: [{ title: 'pay', durationMs: 1000, failed: true }], attachments: [], attempts: [], ...patch
 })
 const report = (tests: ReportTest[], patch: Partial<RunReport> = {}): RunReport => ({
   startedAt: '2026-12-08T10:00:00.000Z', durationMs: 5000,

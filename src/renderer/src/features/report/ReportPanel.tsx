@@ -3,7 +3,6 @@ import { primaryButton, quietButton } from '../run-config/styles'
 import { FailuresList } from './FailuresList'
 import { ModelPicker } from './ModelPicker'
 import { NoReport } from './NoReport'
-import { PreviewDialog } from './PreviewDialog'
 import { ReportFrame } from './ReportFrame'
 
 export function ReportPanel() {
@@ -31,7 +30,7 @@ export function ReportPanel() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-rule bg-panel px-4 py-2">
+      <div className="flex flex-wrap items-center gap-2 border-b border-rule px-5 py-2">
         <ModelPicker disabled={progress !== null} />
         <button
           type="button"
@@ -69,7 +68,6 @@ export function ReportPanel() {
       ) : (
         !error && <p className="px-4 text-muted">Loading the report…</p>
       )}
-      <PreviewDialog />
     </div>
   )
 }

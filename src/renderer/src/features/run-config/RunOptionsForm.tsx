@@ -35,7 +35,7 @@ export function RunOptionsForm() {
       : WORKER_CHOICES
 
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-rule bg-panel px-4 py-2">
+    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 pt-3 pb-2">
       <div className="flex items-center gap-2">
         <span className={optionLabel}>Mode</span>
         <div className={segmented} role="group" aria-label="Mode">

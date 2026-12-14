@@ -3,9 +3,23 @@ import { createReportStore, followRuns } from '../../src/renderer/src/stores/rep
 import { createRunStore } from '../../src/renderer/src/stores/run-store'
 import { createWorkspaceStore } from '../../src/renderer/src/stores/workspace-store'
 import type { PlayRunApi } from '../../src/shared/ipc'
+import type { SummaryRow } from '../../src/shared/report'
 import { fail, fakeApi, llmPreview, MODEL_ID, ok, OTHER_MODEL_ID, reportView } from './fake-api'
 
 const settle = () => new Promise((done) => setTimeout(done))
+
+const row = (id: string): SummaryRow => ({
+  id,
+  title: id,
+  file: 'a.spec.ts',
+  line: 1,
+  project: '',
+  outcome: 'passed',
+  durationMs: 1,
+  retries: 0,
+  error: null,
+  attempts: []
+})
 
 function make(api: PlayRunApi, model: { id: string | null } = { id: MODEL_ID }) {
   const openSettings = vi.fn()
@@ -27,30 +41,62 @@ describe('report store', () => {
     expect(store.getState()).toMatchObject({ tab: 'report', runId: 'r1', view: { failures: 1 } })
   })
 
-  it('opens the results summary from the same data as the report', async () => {
+  it('loads a finished run into the Run view, with the first failure selected', async () => {
     const { api } = fakeApi()
+    api.report.get.mockResolvedValueOnce(
+      ok(
+        reportView({
+          summary: {
+            ...reportView().summary,
+            rows: [
+              { ...row('pass'), outcome: 'passed' },
+              { ...row('broke'), outcome: 'failed' }
+            ]
+          }
+        })
+      )
+    )
     const { store } = make(api)
-    await store.getState().showSummary('r1')
-    expect(api.report.get).toHaveBeenCalledWith('r1')
-    expect(store.getState()).toMatchObject({ tab: 'summary', runId: 'r1', view: { failures: 1 } })
+    await store.getState().loadRun('r1')
+    expect(store.getState()).toMatchObject({ tab: 'run', runId: 'r1', selected: 'broke' })
   })
 
-  it('moves between the three tabs without losing the loaded run', async () => {
+  it('moves between Run and Report without losing the loaded run', async () => {
     const { store, api } = await opened()
-    store.getState().showOutput()
-    expect(store.getState()).toMatchObject({ tab: 'output', runId: 'r1' })
-    await store.getState().showSummary('r1')
+    store.getState().showRun()
+    expect(store.getState()).toMatchObject({ tab: 'run', runId: 'r1' })
     await store.getState().showReport('r1')
     expect(store.getState().tab).toBe('report')
-    expect(api.report.get).toHaveBeenCalledTimes(3)
+    expect(api.report.get).toHaveBeenCalledTimes(2)
   })
 
-  it('can show a tab before any run has finished', () => {
-    const { api } = fakeApi()
-    const { store } = make(api)
-    store.getState().showTab('summary')
-    expect(store.getState()).toMatchObject({ tab: 'summary', runId: null, view: null })
-    expect(api.report.get).not.toHaveBeenCalled()
+  it('selects a test, and opens or closes the terminal drawer', async () => {
+    const { store } = await opened()
+    store.getState().select('t9')
+    expect(store.getState().selected).toBe('t9')
+    expect(store.getState().terminalOpen).toBe(false)
+    store.getState().toggleTerminal()
+    expect(store.getState().terminalOpen).toBe(true)
+  })
+
+  it('shows a test in the report by switching to it', async () => {
+    const { store } = await opened()
+    store.getState().showRun()
+    store.getState().showTest('t1')
+    expect(store.getState()).toMatchObject({ tab: 'report', focusTest: { testId: 't1' } })
+  })
+
+  it('loads the results by itself when a run finishes', async () => {
+    const { api, emit } = fakeApi()
+    const { store: report } = make(api)
+    const run = createRunStore(api)
+    const workspace = createWorkspaceStore(api)
+    followRuns(report, run, workspace)
+    await run.getState().start('a', workspace.getState().settings)
+    emit('r1', 'failed')
+    await settle()
+    expect(api.report.get).toHaveBeenCalledWith('r1')
+    expect(report.getState()).toMatchObject({ tab: 'run', runId: 'r1' })
   })
 
   it('shows why there is no report', async () => {
@@ -70,11 +116,11 @@ describe('report store', () => {
 
     await report.getState().showReport('r1')
     await run.getState().start('a', workspace.getState().settings)
-    expect(report.getState()).toMatchObject({ tab: 'output', runId: null, view: null })
+    expect(report.getState()).toMatchObject({ tab: 'run', runId: null, view: null })
 
     await report.getState().showReport('r1')
     await workspace.getState().openRecent('b')
-    expect(report.getState()).toMatchObject({ tab: 'output', runId: null, view: null })
+    expect(report.getState()).toMatchObject({ tab: 'run', runId: null, view: null })
   })
 
   it('stops an analysis that no report is waiting for', async () => {

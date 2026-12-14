@@ -2,31 +2,79 @@
 @import '@xterm/xterm/css/xterm.css';
 
 /*
- * A stage manager's console: warm graphite equipment, one amber cue colour,
- * and lamps that say where the run stands.
+ * Neutral surfaces, so colour only ever means a test result.
+ * Light is the base; dark follows Windows or the Theme setting (data-theme).
  */
 @theme {
-  --color-bench: #161513;
-  --color-panel: #1f1d1a;
-  --color-rule: #34302a;
-  --color-hover: #2a2723;
-  --color-ink: #ece6dc;
-  --color-muted: #9a9184;
-  /* The cue. Run, the selected choice and the focus ring. */
-  --color-cue: #f2a33a;
-  --color-cue-strong: #ffb950;
-  --color-on-cue: #1d1406;
-  --color-pass: #4cc38a;
-  --color-fail: #ef5a4c;
-  --color-warn: #e8cf6a;
-  /* Bahnschrift ships with Windows: DIN lettering, like an equipment panel. */
-  --font-sans: Bahnschrift, 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
-  --font-condensed: 'Bahnschrift SemiCondensed', Bahnschrift, 'DIN Condensed', 'Segoe UI', sans-serif;
+  --color-bench: #f7f7f5;
+  --color-panel: #efefec;
+  --color-rule: #d9d9d4;
+  --color-hover: #e6e6e2;
+  --color-lane: #e6e6e2;
+  --color-ink: #18191b;
+  --color-muted: #63666a;
+  /* Selection, focus and the main button: ink, not a hue. */
+  --color-cue: #18191b;
+  --color-cue-strong: #3a3c40;
+  --color-on-cue: #f7f7f5;
+  --color-pass: #2f8f5b;
+  --color-fail: #c8392a;
+  --color-warn: #a87a14;
+  --color-skip: #8a8d91;
+  /* Lettering on a passed or failed block. */
+  --color-on-result: #ffffff;
+  /* The terminal and code frames stay dark in both themes. */
+  --color-code: #1b1c1e;
+  --color-code-ink: #e6e6e3;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-condensed: 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'Cascadia Mono', 'Cascadia Code', Consolas, 'Fira Mono', monospace;
 }
 
 :root {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
   color-scheme: dark;
+  --color-bench: #17181a;
+  --color-panel: #1d1e21;
+  --color-rule: #303236;
+  --color-hover: #26282b;
+  --color-lane: #232528;
+  --color-ink: #e8e8e5;
+  --color-muted: #9a9ca0;
+  --color-cue: #e8e8e5;
+  --color-cue-strong: #ffffff;
+  --color-on-cue: #17181a;
+  --color-pass: #4cb87c;
+  --color-fail: #f0604e;
+  --color-warn: #dcb04a;
+  --color-skip: #75787d;
+  --color-on-result: #101112;
+  --color-code: #111214;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-bench: #17181a;
+    --color-panel: #1d1e21;
+    --color-rule: #303236;
+    --color-hover: #26282b;
+    --color-lane: #232528;
+    --color-ink: #e8e8e5;
+    --color-muted: #9a9ca0;
+    --color-cue: #e8e8e5;
+    --color-cue-strong: #ffffff;
+    --color-on-cue: #17181a;
+    --color-pass: #4cb87c;
+    --color-fail: #f0604e;
+    --color-warn: #dcb04a;
+    --color-skip: #75787d;
+    --color-on-result: #101112;
+    --color-code: #111214;
+  }
 }
 
 html,
@@ -36,7 +84,7 @@ body,
 }
 
 body {
-  @apply bg-bench text-ink text-sm antialiased;
+  @apply bg-bench text-ink text-[13px] antialiased;
 }
 
 :focus-visible {
@@ -48,37 +96,27 @@ button {
   @apply cursor-pointer disabled:cursor-not-allowed disabled:opacity-40;
 }
 
-/* The cue light. A lamp lit in its colour glows; one on standby is dim. */
-.lamp {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: color-mix(in oklab, var(--lamp) 35%, var(--color-bench));
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lamp) 55%, transparent);
+/* Result patterns, so a result never depends on colour alone. */
+.result-failed {
+  background-color: var(--color-fail);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    rgb(255 255 255 / 0.3) 5px 7px
+  );
 }
-.lamp[data-lit] {
-  background: var(--lamp);
-  box-shadow:
-    0 0 0 3px color-mix(in oklab, var(--lamp) 22%, transparent),
-    0 0 12px color-mix(in oklab, var(--lamp) 70%, transparent);
+.result-passed {
+  background-color: var(--color-pass);
 }
-@media (prefers-reduced-motion: no-preference) {
-  /* One flash when the run goes, not a loop. */
-  .lamp[data-go] {
-    animation: go 900ms ease-out 1;
-  }
+.result-flaky {
+  background-color: var(--color-warn);
+  background-image: radial-gradient(rgb(255 255 255 / 0.35) 1px, transparent 1.2px);
+  background-size: 5px 5px;
 }
-@keyframes go {
-  0% {
-    box-shadow:
-      0 0 0 3px color-mix(in oklab, var(--lamp) 22%, transparent),
-      0 0 0 0 color-mix(in oklab, var(--lamp) 80%, transparent);
-  }
-  100% {
-    box-shadow:
-      0 0 0 3px color-mix(in oklab, var(--lamp) 22%, transparent),
-      0 0 0 14px transparent;
-  }
+.result-skipped {
+  background-color: transparent;
+  outline: 1.5px dashed var(--color-skip);
+  outline-offset: -1.5px;
 }
 
 ::-webkit-scrollbar {

@@ -15,12 +15,12 @@ export function TerminalView() {
       fontSize: 12.5,
       lineHeight: 1.45,
       fontFamily: "'Cascadia Mono', 'Cascadia Code', Consolas, 'Fira Mono', monospace",
-      // Matches the console's palette; blue and cyan stay cool so test output keeps its contrast.
+      // Dark in both themes: long output reads best on a dark screen.
       theme: {
-        background: '#161513',
-        foreground: '#ece6dc',
-        cursor: '#161513',
-        selectionBackground: '#4a3a22',
+        background: '#1b1c1e',
+        foreground: '#e6e6e3',
+        cursor: '#1b1c1e',
+        selectionBackground: '#3a4250',
         black: '#2a2723',
         red: '#ef5a4c',
         green: '#4cc38a',
@@ -43,10 +43,13 @@ export function TerminalView() {
     terminal.loadAddon(fit)
     terminal.open(host.current!)
 
-    const observer = new ResizeObserver(() => fit.fit())
+    // Folded away, the host measures 0 x 0; fitting then would rewrap every line to two columns.
+    const observer = new ResizeObserver(() => {
+      if (host.current && host.current.clientWidth > 0 && host.current.clientHeight > 0) fit.fit()
+    })
     observer.observe(host.current!)
 
-    const hello = () => terminal.write('\x1b[33mPlay Run on standby. Pick your options and click Run tests.\x1b[0m\r\n')
+    const hello = () => terminal.write('\x1b[90mPlay Run ready. Pick your options and click Run tests.\x1b[0m\r\n')
     hello()
     const stopOutput = window.playRun.run.onOutput(({ chunk }) => terminal.write(chunk))
     const stopWatching = runStore.subscribe((state, previous) => {
@@ -61,5 +64,5 @@ export function TerminalView() {
     }
   }, [])
 
-  return <div ref={host} className="min-h-0 flex-1 overflow-hidden bg-bench pt-3 pl-4" />
+  return <div ref={host} className="min-h-0 flex-1 overflow-hidden bg-[#1b1c1e] pt-3 pl-4" />
 }

@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { homedir } from 'node:os'
-import { app, BrowserWindow, ipcMain, Menu, session, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, Menu, nativeTheme, session, shell } from 'electron'
 import {
   createModelsStore,
   createPresetStore,
@@ -14,6 +14,7 @@ import { wrapHandler, type Register } from './ipc/handle'
 import { registerReportHandlers } from './ipc/report'
 import { registerRunHandlers } from './ipc/run'
 import { registerSettingsHandlers } from './ipc/settings'
+import { registerThemeHandlers } from './ipc/theme'
 import { registerWorkspaceHandlers } from './ipc/workspace'
 import { buildMenuTemplate } from './menu'
 import { createListingManager } from './services/listing-manager'
@@ -87,6 +88,7 @@ function registerIpc(): Stoppable[] {
   registerRunHandlers(register, registry, runs)
   registerSettingsHandlers(register, registry, presets)
   registerReportHandlers(register, reports, models)
+  registerThemeHandlers(register, (theme) => (nativeTheme.themeSource = theme))
   return [runs, listings, reports]
 }
 

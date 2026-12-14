@@ -17,7 +17,7 @@ export function WorkspacePanel() {
     <aside className="flex w-72 shrink-0 flex-col border-r border-rule bg-panel">
       <div className="p-3">
         <button
-          className="w-full rounded-sm border border-rule bg-bench px-3 py-1.5 font-medium hover:border-muted hover:bg-hover"
+          className="w-full rounded border border-rule bg-bench px-3 py-1.5 font-medium hover:border-muted hover:bg-hover"
           disabled={busy}
           onClick={() => void workspaceStore.getState().pick()}
         >
@@ -27,7 +27,7 @@ export function WorkspacePanel() {
 
       {recents.length > 0 && (
         <nav aria-label="Recent folders" className="max-h-48 overflow-auto px-3 pb-3">
-          <h2 className="mb-1 font-condensed text-[13px] font-semibold tracking-wide text-muted">Recent</h2>
+          <h2 className="mb-1 font-condensed text-xs font-semibold text-muted">Recent</h2>
           <ul>
             {recents.map((recent) => (
               <li key={recent.id}>
@@ -48,10 +48,10 @@ export function WorkspacePanel() {
 
       <section className="min-h-0 flex-1 overflow-auto border-t border-rule p-3">
         <div className="mb-1 flex items-center justify-between">
-          <h2 className="font-condensed text-[13px] font-semibold tracking-wide text-muted">Tests</h2>
+          <h2 className="font-condensed text-xs font-semibold text-muted">Tests</h2>
           {picked > 0 && (
             <button
-              className="ml-auto rounded-sm px-2 py-0.5 text-cue hover:underline"
+              className="ml-auto rounded px-2 py-0.5 text-cue hover:underline"
               onClick={() => workspaceStore.getState().clearSelection()}
             >
               Clear ({picked})
@@ -59,7 +59,7 @@ export function WorkspacePanel() {
           )}
           {workspace?.trusted && (
             <button
-              className="rounded-sm px-2 py-0.5 text-muted hover:text-ink"
+              className="rounded px-2 py-0.5 text-muted hover:text-ink"
               disabled={busy || loading}
               onClick={() => void workspaceStore.getState().refresh()}
             >

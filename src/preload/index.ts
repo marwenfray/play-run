@@ -9,6 +9,9 @@ function subscribe<T>(channel: string, callback: (payload: T) => void): () => vo
 }
 
 const api: PlayRunApi = {
+  theme: {
+    set: (theme) => ipcRenderer.invoke(CHANNELS.themeSet, { theme })
+  },
   workspace: {
     pick: () => ipcRenderer.invoke(CHANNELS.workspacePick),
     openRecent: (id) => ipcRenderer.invoke(CHANNELS.workspaceOpenRecent, { id }),

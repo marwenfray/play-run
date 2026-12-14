@@ -50,7 +50,7 @@ export function ModelForm({ saved, canStoreKey }: { saved: ModelView | null; can
         void save(input, apiKey).then((id) => id && setKey(''))
       }}
     >
-      <h3 className="font-condensed text-[15px] font-semibold tracking-wide">{saved ? `Edit ${saved.name}` : 'Add a model'}</h3>
+      <h3 className="font-condensed text-[15px] font-semibold">{saved ? `Edit ${saved.name}` : 'Add a model'}</h3>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className={label}>
           <span className="text-xs text-muted">Provider</span>

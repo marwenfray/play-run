@@ -18,11 +18,11 @@ async function open(): Promise<{ app: ElectronApplication; page: Page; userData:
   return { app, page, userData }
 }
 
-async function runAndOpenSummary(page: Page) {
+/** Runs, then returns the timeline's blocks: one per attempt of each test. */
+async function runAndListBlocks(page: Page) {
   await page.getByRole('button', { name: 'Run tests' }).click()
   await expect(page.getByTestId('run-status')).toHaveText(/passed|failed/, { timeout: 60_000 })
-  await page.getByRole('tab', { name: 'Results Summary' }).click()
-  return page.getByTestId('results-summary')
+  return page.getByRole('region', { name: 'Timeline' }).getByRole('button')
 }
 
 test('runs only the files that were picked', async () => {
@@ -32,13 +32,14 @@ test('runs only the files that were picked', async () => {
     await page.getByRole('button', { name: 'env.spec.ts', exact: true }).click({ modifiers: ['Control'] })
     await expect(page.getByText('Selected 2 items')).toBeVisible()
 
-    const summary = await runAndOpenSummary(page)
+    const blocks = await runAndListBlocks(page)
     // Two files, in both projects. The failing and the 60-second file were left out.
-    await expect(summary.locator('tbody tr')).toHaveCount(4)
-    await expect(summary.getByRole('cell', { name: 'pass.spec.ts', exact: true }).first()).toBeVisible()
-    await expect(summary.getByRole('cell', { name: 'env.spec.ts', exact: true }).first()).toBeVisible()
-    await expect(summary.getByText('fail.spec.ts')).toHaveCount(0)
-    await expect(summary.getByText('slow.spec.ts')).toHaveCount(0)
+    await expect(blocks).toHaveCount(4)
+    await expect(blocks.filter({ hasText: 'passes' })).toHaveCount(2)
+    await expect(blocks.filter({ hasText: 'reads the environment' })).toHaveCount(2)
+    await expect(blocks.filter({ hasText: /fails|slow/ })).toHaveCount(0)
+    // The test list marks what ran.
+    await expect(page.getByRole('img', { name: 'passed' }).first()).toBeVisible()
   } finally {
     await app.close()
     await rm(userData, { recursive: true, force: true })
@@ -56,8 +57,8 @@ test('runs a single test, and the selection can be cleared', async () => {
     await page.getByLabel('alpha').check()
     await expect(page.getByText(/Selected: .*pass\.spec\.ts:\d+/)).toBeVisible()
 
-    const summary = await runAndOpenSummary(page)
-    await expect(summary.locator('tbody tr')).toHaveCount(1)
+    const blocks = await runAndListBlocks(page)
+    await expect(blocks).toHaveCount(1)
 
     await page.getByRole('button', { name: /^Clear \(1\)/ }).click()
     await expect(page.getByText('No selection: will run all tests')).toBeVisible()

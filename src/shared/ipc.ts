@@ -11,6 +11,7 @@ import type {
   RunTarget,
   RunStatus,
   TestListing,
+  Theme,
   Workspace,
   WorkspaceSettings
 } from './types'
@@ -40,7 +41,8 @@ export const CHANNELS = {
   llmPreview: 'llm:preview',
   llmAnalyze: 'llm:analyze',
   llmCancel: 'llm:cancel',
-  llmProgress: 'llm:progress'
+  llmProgress: 'llm:progress',
+  themeSet: 'theme:set'
 } as const
 
 export type IpcResult<T> =
@@ -66,6 +68,10 @@ export type ListTarget = { browser: Browser | null }
 export type SettingsPatch = { current?: RunSettings }
 
 export interface PlayRunApi {
+  theme: {
+    /** Sets the colour scheme for the whole window, the report frame included. */
+    set(theme: Theme): Promise<IpcResult<null>>
+  }
   report: {
     get(runId: string): Promise<IpcResult<ReportView>>
     openNative(runId: string): Promise<IpcResult<null>>
