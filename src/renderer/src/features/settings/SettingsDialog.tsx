@@ -1,9 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { THEMES, type ModelView } from '../../../../shared/types'
+import type { ModelView } from '../../../../shared/types'
 import { modelsStore, themeStore, useModels, useTheme } from '../../stores'
-import { quietButton, segment, segmented } from '../run-config/styles'
+import { check, checkBox, quietButton } from '../run-config/styles'
 
-const THEME_LABELS = { system: 'Same as Windows', light: 'Light', dark: 'Dark' }
 import { ModelForm } from './ModelForm'
 
 /** Where a model sends data, in words: "this computer" for a local server. */
@@ -53,19 +52,19 @@ export function SettingsDialog() {
       <div className="flex min-h-0 flex-col gap-3 overflow-auto px-4 py-3">
         <div className="flex items-center gap-3 border-b border-rule pb-3">
           <h3 className="font-condensed text-[15px] font-semibold">Theme</h3>
-          <div className={segmented} role="group" aria-label="Theme">
-            {THEMES.map((choice) => (
-              <button
-                key={choice}
-                type="button"
-                className={segment}
-                aria-pressed={theme === choice}
-                onClick={() => themeStore.getState().setTheme(choice)}
-              >
-                {THEME_LABELS[choice]}
-              </button>
-            ))}
-          </div>
+          {/* Light and dark are the sun and moon by the tabs; this only follows Windows. */}
+          <label className={check}>
+            <input
+              type="checkbox"
+              className={checkBox}
+              checked={theme === 'system'}
+              onChange={(e) => {
+                const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
+                themeStore.getState().setTheme(e.target.checked ? 'system' : dark ? 'dark' : 'light')
+              }}
+            />
+            Same as Windows
+          </label>
         </div>
         <div className="flex items-center gap-2">
           <h3 className="font-condensed text-[15px] font-semibold">AI models</h3>

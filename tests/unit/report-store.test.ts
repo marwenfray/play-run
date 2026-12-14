@@ -70,6 +70,15 @@ describe('report store', () => {
     expect(api.report.get).toHaveBeenCalledTimes(2)
   })
 
+  it('opens the Summary tab on the same run, and loads that run if it is a new one', async () => {
+    const { store, api } = await opened()
+    await store.getState().showSummary('r1')
+    expect(store.getState()).toMatchObject({ tab: 'summary', runId: 'r1' })
+    await store.getState().showSummary('r2')
+    expect(store.getState()).toMatchObject({ tab: 'summary', runId: 'r2' })
+    expect(api.report.get).toHaveBeenLastCalledWith('r2')
+  })
+
   it('selects a test, and opens or closes the terminal drawer', async () => {
     const { store } = await opened()
     store.getState().select('t9')

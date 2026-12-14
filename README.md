@@ -48,7 +48,8 @@ npm run dev
    The title bar sums up these options in words; click it to fold the options away.
 4. Optionally pick tests in the list on the left (see below).
 5. Select **Run tests**, and **Cancel** to stop.
-6. When the run ends, the **Run** tab shows the timeline, and the **Report** tab the full report.
+6. When the run ends, the **Run** tab shows the timeline, **Report** the full report, and
+   **Summary** the run in numbers.
 
 Runs started in Play Run use the `list`, `json` and `html` reporters in place of the
 ones in your config. Results are kept in the app's data folder, not in your project.
@@ -89,13 +90,16 @@ test, or use the arrow keys, to see its error and code; **F** jumps to the next 
 there, **Explain this**, **Show in report** and **Run this test**. The terminal output stays
 in the **Terminal** drawer under the timeline.
 
-The **Report** tab shows failures first, then flaky, passed and skipped tests.
+The **Summary** tab shows the counts, the elapsed time and the total test time, and one row per
+test; click a test's name to see it on the timeline. The **Report** tab shows failures first,
+then flaky, passed and skipped tests.
 **Open Playwright report** opens Playwright's own report in your browser. Only the
 latest run can be opened in the app, and a cancelled run may have no report.
 
 ### Theme
 
-**Settings** has a **Theme** choice: **Same as Windows**, **Light** or **Dark**. The report
+The sun and moon at the right of the tabs switch to the light or dark theme. To follow Windows
+instead, tick **Same as Windows** in **Settings**. The report
 follows it; the terminal and code stay dark in both.
 
 ## Failure explanations
@@ -125,7 +129,8 @@ or server removes its key.
 
 ### Explaining failures
 
-On the **Report** tab, choose a model in the **Model** list. The failures list next to
+On the **Report** tab, choose one of your saved models in the **Model** list; its last entry,
+**Add a model…**, opens Settings. The failures list next to
 the report has **Explain this** on each failed test; **Explain all failures** does every
 one not explained yet, up to 10 at a time. **Explain again** asks for a new answer; if that
 attempt fails, the previous answer stays and the error is shown under it. Click a failure's

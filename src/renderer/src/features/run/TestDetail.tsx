@@ -69,7 +69,7 @@ export function TestDetail({ row, failure }: { row: SummaryRow; failure: Failure
             type="button"
             className={quietButton}
             disabled={!hasModel || explaining}
-            title={hasModel ? undefined : 'Add a model in Settings first'}
+            title={hasModel ? undefined : 'Choose a model on the Report tab first'}
             aria-label={`${failure?.explainedBy ? 'Explain again' : 'Explain this'}: ${row.title}`}
             onClick={() => void requestPreview(row.id)}
           >

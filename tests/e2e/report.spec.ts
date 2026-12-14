@@ -95,7 +95,37 @@ test('explains failures only after a preview, and survives the model failing', a
     const detail = page.getByRole('region', { name: 'Test details' })
     await expect(detail).toContainText('leaks')
     await expect(page.getByRole('button', { name: 'Terminal' })).toHaveAttribute('aria-expanded', 'false')
+    await shot('run.png')
+
+    // The Summary tab shows the same run as numbers: one failure, and both durations.
+    await page.getByRole('tab', { name: 'Summary' }).click()
+    const summary = page.getByTestId('results-summary')
+    await expect(summary.getByText('Elapsed time')).toBeVisible()
+    await expect(summary.getByText('Total test time')).toBeVisible()
+    await expect(summary.getByRole('cell', { name: 'failed', exact: true })).toBeVisible()
     await shot('summary.png')
+    // A test's name leads back to it on the timeline.
+    await summary.getByRole('button', { name: /leaks/ }).click()
+    await expect(page.getByRole('tab', { name: 'Run' })).toHaveAttribute('aria-selected', 'true')
+
+    // The sun and moon switch the theme at once, and the choice is kept.
+    const html = page.locator('html')
+    await page.getByRole('button', { name: 'Dark theme' }).click()
+    await expect(html).toHaveAttribute('data-theme', 'dark')
+    await expect(page.getByRole('button', { name: 'Dark theme' })).toHaveAttribute('aria-pressed', 'true')
+    await page.getByRole('button', { name: 'Light theme' }).click()
+    await expect(html).toHaveAttribute('data-theme', 'light')
+    expect(await page.evaluate(() => localStorage.getItem('playRun.theme'))).toBe('light')
+    // Settings only offers following Windows; light and dark are the switch's job.
+    await page.getByRole('button', { name: 'Settings' }).click()
+    const themeSettings = page.getByRole('dialog', { name: 'Settings' })
+    await expect(themeSettings.getByRole('button', { name: /^(Light|Dark)$/ })).toHaveCount(0)
+    const followWindows = themeSettings.getByLabel('Same as Windows')
+    await expect(followWindows).not.toBeChecked()
+    await followWindows.check()
+    await expect(html).not.toHaveAttribute('data-theme')
+    await themeSettings.getByRole('button', { name: 'Close' }).click()
+
     await detail.getByRole('button', { name: 'Show in report' }).click()
     await expect(page.getByRole('tab', { name: 'Report' })).toHaveAttribute('aria-selected', 'true')
     await expect(report.getByText('1 failed')).toBeVisible()
@@ -105,7 +135,9 @@ test('explains failures only after a preview, and survives the model failing', a
 
     // No model yet: the report offers to add one, and nothing is sent.
     await expect(page.getByRole('button', { name: /^Explain this/ })).toBeDisabled()
-    await page.getByRole('button', { name: 'Add a model in Settings' }).click()
+    const picker = page.getByRole('combobox', { name: 'Model', exact: true })
+    await expect(picker.getByRole('option', { name: /^Choose a model/ })).toBeAttached()
+    await picker.selectOption({ label: 'Add a model…' })
     const settings = page.getByRole('dialog', { name: 'Settings' })
     await expect(settings).toBeVisible()
     await settings.getByRole('button', { name: 'Add model' }).click()
@@ -123,6 +155,8 @@ test('explains failures only after a preview, and survives the model failing', a
     await settings.getByRole('button', { name: 'Close' }).click()
     await expect(settings).toBeHidden()
     expect(received).toHaveLength(0)
+    // The new model is now in the list, and chosen.
+    await expect(picker.locator('option:checked')).toHaveText('fake-model')
 
     const failures = page.getByRole('navigation', { name: 'Failures' })
     await failures.getByRole('button', { name: /^Explain this: .*leaks/ }).click()

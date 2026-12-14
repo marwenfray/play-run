@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { PreviewDialog } from '../features/report/PreviewDialog'
 import { ReportPanel } from '../features/report/ReportPanel'
 import { ReportTabs } from '../features/report/ReportTabs'
+import { SummaryPanel } from '../features/report/SummaryPanel'
 import { FilterBar } from '../features/run-config/FilterBar'
 import { RunOptionsForm } from '../features/run-config/RunOptionsForm'
 import { RunView } from '../features/run/RunView'
@@ -69,6 +70,7 @@ export function App() {
           )}
           <ReportTabs />
           <RunView hidden={tab !== 'run'} />
+          {tab === 'summary' && <SummaryPanel />}
           {tab === 'report' && <ReportPanel />}
         </main>
       </div>

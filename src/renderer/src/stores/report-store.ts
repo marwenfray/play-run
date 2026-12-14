@@ -2,8 +2,8 @@ import { createStore, type StoreApi } from 'zustand/vanilla'
 import type { LlmProgressEvent, PlayRunApi } from '../../../shared/ipc'
 import type { LlmPreview, ReportView } from '../../../shared/report'
 
-/** Run: the timeline, details and terminal. Report: the full HTML report. */
-export type ReportTab = 'run' | 'report'
+/** Run: the timeline, details and terminal. Summary: counts and one row per test. Report: the full HTML report. */
+export type ReportTab = 'run' | 'summary' | 'report'
 
 export type ReportState = {
   tab: ReportTab
@@ -23,6 +23,7 @@ export type ReportState = {
   error: string | null
   notice: string | null
   showRun(): void
+  showSummary(runId: string): Promise<void>
   showReport(runId: string): Promise<void>
   /** Loads a finished run without leaving the tab the user is on. */
   loadRun(runId: string): Promise<void>
@@ -84,6 +85,7 @@ export function createReportStore(api: PlayRunApi, models: ModelLink) {
       ...closed,
 
       showRun: () => set({ tab: 'run' }),
+      showSummary: (runId) => open('summary', runId),
       showReport: (runId) => open('report', runId),
       loadRun: (runId) => open(get().tab, runId),
       select: (selected) => set({ selected }),
