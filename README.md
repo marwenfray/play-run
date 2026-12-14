@@ -251,4 +251,5 @@ Not yet verified:
 
 ## License
 
-No license has been chosen yet, so all rights are reserved by default.
+Copyright (c) 2026 marwenfray. All rights reserved. The source is public to view; any other
+use needs permission. See [LICENSE](LICENSE).

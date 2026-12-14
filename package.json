@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "description": "Desktop test runner for Playwright",
   "private": true,
+  "license": "UNLICENSED",
   "type": "module",
   "main": "out/main/index.js",
   "engines": {

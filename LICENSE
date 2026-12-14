@@ -1,0 +1,17 @@
+Copyright (c) 2026 marwenfray. All rights reserved.
+
+This repository is public so that its source code can be viewed. No license is
+granted to copy, modify, distribute, sublicense, sell, or otherwise use this
+software or any part of it, in source or compiled form, except as allowed by
+GitHub's Terms of Service for viewing and forking on GitHub.
+
+For any other use, contact the author through https://github.com/marwenfray.
+
+Play Run depends on third-party packages that keep their own licenses, which are
+found in their folders under node_modules once installed.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHOR BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR ITS USE.
