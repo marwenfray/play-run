@@ -1,3 +1,5 @@
+<img src="build/icon.png" alt="Play Run logo" width="96">
+
 # Play Run
 
 A desktop test runner for [Playwright](https://playwright.dev) projects. Open a project,
@@ -15,10 +17,14 @@ Built with Electron, TypeScript, React, Tailwind CSS and xterm.js.
   and tests, and uses the Playwright version you installed.
 - **Run options:** headless, headed or Playwright's UI Mode, projects or browser, workers, and grep or `@tag` filters.
 - **Live output** with colors, and a Cancel button that stops the whole process tree.
+- **Worker timeline:** see when each test ran, on which worker and for how long, with
+  failures marked by pattern as well as colour. A summary of the run and the last result
+  beside each test in the list.
 - **Presets:** save the run options under a name, per project.
 - **Failure report** with errors, steps and screenshots.
 - **Optional explanations** of each failure, from any saved AI model: Anthropic, OpenAI,
   DeepSeek, Gemini, Ollama and more, with a preview of everything before it is sent.
+- **Light and dark themes**, or follow Windows.
 
 ## Requirements
 
@@ -38,6 +44,16 @@ npm install
 ```powershell
 npm run dev
 ```
+
+To install it as a regular Windows app instead, build the installer and run
+`release\Play Run Setup <version>.exe`:
+
+```powershell
+npm run package
+```
+
+The installer is not code-signed, so Windows SmartScreen may warn the first time: choose
+**More info**, then **Run anyway**.
 
 ## Using it
 
@@ -99,8 +115,8 @@ latest run can be opened in the app, and a cancelled run may have no report.
 ### Theme
 
 The sun and moon at the right of the tabs switch to the light or dark theme. To follow Windows
-instead, tick **Same as Windows** in **Settings**. The report
-follows it; the terminal and code stay dark in both.
+instead, tick **Same as Windows** in **Settings**. The report follows the theme; the terminal
+and code stay dark in both.
 
 ## Failure explanations
 
@@ -134,13 +150,15 @@ On the **Report** tab, choose one of your saved models in the **Model** list; it
 the report has **Explain this** on each failed test; **Explain all failures** does every
 one not explained yet, up to 10 at a time. **Explain again** asks for a new answer; if that
 attempt fails, the previous answer stays and the error is shown under it. Click a failure's
-name to jump to it in the report.
+name to jump to it in the report. **Explain this** is also under each failed test on the
+**Run** tab.
 
 - Plain http is accepted only for servers on your own computer.
 - ANTHROPIC_* and OPENAI_* environment variables are not used.
 - With the default Anthropic model, a declined request may be answered by another
   model. The report names the model that answered.
 - Hosted providers charge for use. Explanations can be wrong: check them.
+
 ### What is sent
 
 Each time, you see the exact text and where it goes, and nothing is sent until you press
@@ -197,7 +215,7 @@ Trusting a project gives its code the same access as running it in a terminal.
 | `npm run lint` | ESLint, including import boundaries |
 | `npm test` | Unit and integration tests |
 | `npm run test:e2e` | Electron end-to-end tests (build first) |
-| `npm run package` | Installer into `release/` (not yet verified) |
+| `npm run package` | Windows installer into `release/` |
 
 Tests use no real API keys and make no calls to a model provider.
 
@@ -222,14 +240,14 @@ flowchart LR
 
 ## Status
 
-Workspace loading, running and cancelling, environments and presets, reports and
-explanations are built and tested on Windows.
+Workspace loading, running and cancelling, presets, the timeline, reports and
+explanations are built and tested on Windows, and the Windows installer builds and starts.
 
 Not yet verified:
 
 - Explanations against a real model (tests use a stand-in server)
-- macOS and Linux
-- Installer packaging
+- macOS and Linux, including their packages
+- Installing and uninstalling with the Windows installer
 
 ## License
 
