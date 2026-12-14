@@ -22,12 +22,14 @@ import { createReportService } from './services/report-service'
 import { createRunManager } from './services/run-manager'
 import { secretCodec } from './services/secret-codec'
 import { buildWindowOptions } from './window'
+// electron-vite copies the file into the build and gives its path.
+import icon from '../../resources/icon.png?asset'
 
 let mainWindow: BrowserWindow | null = null
 
 export function createMainWindow(): BrowserWindow {
   const window = new BrowserWindow(
-    buildWindowOptions(join(import.meta.dirname, '../preload/index.cjs'))
+    buildWindowOptions(join(import.meta.dirname, '../preload/index.cjs'), icon)
   )
 
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))

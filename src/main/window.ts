@@ -1,7 +1,8 @@
 import type { BrowserWindowConstructorOptions } from 'electron'
 
-export function buildWindowOptions(preloadPath: string): BrowserWindowConstructorOptions {
+export function buildWindowOptions(preloadPath: string, icon?: string): BrowserWindowConstructorOptions {
   return {
+    ...(icon && { icon }),
     width: 1200,
     height: 800,
     minWidth: 900,

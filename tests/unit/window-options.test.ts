@@ -12,4 +12,8 @@ describe('buildWindowOptions', () => {
       preload: '/p/index.cjs'
     })
   })
+
+  it('shows the app icon on the window and taskbar', () => {
+    expect(buildWindowOptions('/p/index.cjs', '/r/icon.png').icon).toBe('/r/icon.png')
+  })
 })

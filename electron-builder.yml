@@ -2,9 +2,16 @@ appId: dev.playrun.app
 productName: Play Run
 directories:
   output: release
+  buildResources: build
+# 1024 px PNG; electron-builder makes the .ico and .icns from it.
+icon: build/icon.png
 files:
   - out/**
+  - resources/**
   - package.json
+# The window icon is read from disk at run time, so keep it outside the archive.
+asarUnpack:
+  - resources/**
 win:
   target: nsis
 mac:
