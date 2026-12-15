@@ -19,6 +19,7 @@ export function RunView({ hidden }: { hidden: boolean }) {
   const view = useReport((s) => (s.runId !== null && s.runId === runId ? s.view : null))
   const selected = useReport((s) => s.selected)
   const terminalOpen = useReport((s) => s.terminalOpen)
+  const error = useReport((s) => s.error)
   const { select, toggleTerminal } = reportStore.getState()
 
   const results = finished && view ? view.summary : null
@@ -42,6 +43,11 @@ export function RunView({ hidden }: { hidden: boolean }) {
 
   return (
     <div className={hidden ? 'hidden' : 'flex min-h-0 flex-1 flex-col'}>
+      {finished && !view && error && (
+        <p className="border-b border-rule bg-fail/10 px-5 py-2 whitespace-pre-wrap text-fail" role="alert">
+          {error}
+        </p>
+      )}
       {results && (
         <div className="min-h-0 flex-1 overflow-auto" data-testid="run-results">
           <Timeline summary={results} selected={selected} onSelect={select} />

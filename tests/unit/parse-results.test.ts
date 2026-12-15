@@ -79,6 +79,13 @@ describe('parseResults', () => {
     expect(pays.attempts[0]).toMatchObject({ startedAt: null, lane: 0 })
   })
 
+  it('reads a test that never reached a worker (lane -1, as for test.fixme) as having no lane', () => {
+    const json = sample()
+    json.suites[0].suites[0].specs[0].tests[0].results[0].parallelIndex = -1
+    const pays = parseResults(json).tests.find((t) => t.titlePath.at(-1) === 'pays')!
+    expect(pays.attempts[0].lane).toBeNull()
+  })
+
   it('keeps top-level errors', () => {
     const json = { ...sample(), suites: [], errors: [{ message: '\u001b[31mbad config\u001b[39m' }] }
     expect(parseResults(json).errors).toEqual(['bad config'])

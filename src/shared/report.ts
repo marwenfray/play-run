@@ -5,8 +5,8 @@ export type Attempt = {
   /** ISO time, or null when the results did not say. */
   startedAt: string | null
   durationMs: number
-  /** Which parallel worker slot ran it, from 0. */
-  lane: number
+  /** Which parallel worker slot ran it, from 0; null when it never reached a worker (test.fixme). */
+  lane: number | null
   status: 'passed' | 'failed' | 'skipped'
 }
 

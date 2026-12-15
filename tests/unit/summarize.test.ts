@@ -122,6 +122,21 @@ describe('summarize', () => {
     expect(summary.rows.map((row) => row.attempts[0].startMs)).toEqual([0, 0])
   })
 
+  it('leaves a test that never reached a worker off the timeline, but keeps its row', () => {
+    const summary = summarize(
+      report(
+        [
+          test('1', 'passed', 10, ['a'], [{ startedAt: at(0), durationMs: 10, lane: 1, status: 'passed' }]),
+          test('2', 'skipped', 0, ['b'], [{ startedAt: at(5), durationMs: 0, lane: null, status: 'skipped' }])
+        ],
+        10
+      )
+    )
+    expect(summary.rows.map((row) => row.attempts.length)).toEqual([1, 0])
+    expect(summary.rows[1].outcome).toBe('skipped')
+    expect(summary.lanes).toBe(2)
+  })
+
   it('carries the error message and code frame for the detail pane', () => {
     const failing = test('1', 'failed', 10)
     failing.error = { message: 'boom', stack: 'at x', snippet: '> 1 | boom()' }

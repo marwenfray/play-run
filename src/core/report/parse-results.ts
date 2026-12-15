@@ -15,7 +15,8 @@ const resultSchema = z.object({
   duration: z.number().default(0),
   retry: z.number().default(0),
   startTime: z.string().optional(),
-  parallelIndex: z.number().int().min(0).max(1000).default(0),
+  // -1 when the test never reached a worker, as for test.fixme.
+  parallelIndex: z.number().int().min(-1).max(1000).default(0),
   error: errorSchema.optional(),
   errors: z.array(errorSchema).default([]),
   steps: z
@@ -125,7 +126,7 @@ function toTest(
     attempts: test.results.map((result) => ({
       startedAt: result.startTime ?? null,
       durationMs: result.duration,
-      lane: result.parallelIndex,
+      lane: result.parallelIndex < 0 ? null : result.parallelIndex,
       status: result.status === 'passed' ? 'passed' : result.status === 'skipped' ? 'skipped' : 'failed'
     }))
   }

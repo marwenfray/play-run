@@ -8,7 +8,7 @@ function shownAs(attempt: Attempt, test: ReportTest): Outcome {
   return test.outcome === 'failed' ? 'failed' : test.outcome === 'flaky' ? 'flaky' : 'passed'
 }
 
-function place(attempt: Attempt, test: ReportTest, runStart: number): TimelineAttempt {
+function place(attempt: Attempt & { lane: number }, test: ReportTest, runStart: number): TimelineAttempt {
   const started = attempt.startedAt === null ? NaN : Date.parse(attempt.startedAt)
   const offset = Number.isFinite(started) && Number.isFinite(runStart) ? started - runStart : 0
   return {
@@ -32,7 +32,10 @@ export function summarize(report: RunReport): ReportSummary {
     durationMs: test.durationMs,
     retries: test.retries,
     error: test.error,
-    attempts: test.attempts.map((attempt) => place(attempt, test, runStart))
+    // A test that never reached a worker has nowhere to sit on the timeline; its row stays.
+    attempts: test.attempts
+      .filter((attempt): attempt is Attempt & { lane: number } => attempt.lane !== null)
+      .map((attempt) => place(attempt, test, runStart))
   }))
   const lanes = rows.reduce(
     (most, row) => row.attempts.reduce((m, a) => Math.max(m, a.lane + 1), most),
