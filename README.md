@@ -11,6 +11,19 @@ Built with Electron, TypeScript, React, Tailwind CSS and xterm.js.
 > **Status:** early version, built and tested on Windows. See [Status](#status) for what
 > has not been verified.
 
+![The Run tab after a run: three worker lanes with passed, failed and flaky tests, and the selected failure's error and code below](docs/screenshots/run-light.png)
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/run-dark.png" alt="The same run in the dark theme"></td>
+    <td><img src="docs/screenshots/summary-light.png" alt="The Summary tab: counts, elapsed and total test time, and one row per test"></td>
+  </tr>
+  <tr>
+    <td align="center">Dark theme</td>
+    <td align="center">The Summary tab</td>
+  </tr>
+</table>
+
 ## Features
 
 - **Works with your project as it is.** Finds your `playwright.config`, lists projects
@@ -217,7 +230,10 @@ Trusting a project gives its code the same access as running it in a terminal.
 | `npm run test:e2e` | Electron end-to-end tests (build first) |
 | `npm run package` | Windows installer into `release/` |
 
-Tests use no real API keys and make no calls to a model provider.
+Tests use no real API keys and make no calls to a model provider. The one exception is opt-in:
+the README screenshots are taken with `tests/e2e/screenshots.spec.ts`, which runs only when
+`PLAYRUN_SCREENSHOTS` names an output folder, uses the model saved in the app (close Play Run
+first), and makes one paid request to it.
 
 ### Architecture
 
@@ -248,6 +264,18 @@ Not yet verified:
 - Explanations against a real model (tests use a stand-in server)
 - macOS and Linux, including their packages
 - Installing and uninstalling with the Windows installer
+
+## Roadmap
+
+Ideas for what comes next, roughly in order:
+
+- **Run history:** keep past runs, and show how often each test failed and since when.
+- **Flaky test detection** across runs, not only within one run's retries.
+- **Compare with the last run:** what newly fails, what was fixed, what got slower.
+- **Live timeline** that fills in while the tests run.
+- **Slowest tests** list, and zoom on the timeline for long runs.
+- **Screenshots in the test details**, next to the error.
+- **macOS and Linux** checks, and a published installer on the Releases page.
 
 ## License
 
