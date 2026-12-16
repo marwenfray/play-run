@@ -52,8 +52,12 @@ DeepSeek:
 
 ## Getting started
 
-There are no prebuilt downloads yet, so run it from source. Clone this repository, then
-in its folder:
+On Windows, download the installer from the
+[Releases page](https://github.com/marwenfray/play-run/releases/latest) and run it. It is not
+code-signed, so Windows SmartScreen may warn the first time: choose **More info**, then
+**Run anyway**.
+
+To run it from source instead, clone this repository, then in its folder:
 
 ```powershell
 npm install
@@ -63,15 +67,11 @@ npm install
 npm run dev
 ```
 
-To install it as a regular Windows app instead, build the installer and run
-`release\Play Run Setup <version>.exe`:
+To build the installer yourself, as `release\Play Run Setup <version>.exe`:
 
 ```powershell
 npm run package
 ```
-
-The installer is not code-signed, so Windows SmartScreen may warn the first time: choose
-**More info**, then **Run anyway**.
 
 ## Using it
 
@@ -284,7 +284,7 @@ Ideas for what comes next, roughly in order:
 - **Live timeline** that fills in while the tests run.
 - **Slowest tests** list, and zoom on the timeline for long runs.
 - **Screenshots in the test details**, next to the error.
-- **macOS and Linux** checks, and a published installer on the Releases page.
+- **macOS and Linux** checks and installers.
 
 ## License
 
