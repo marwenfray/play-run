@@ -13,6 +13,11 @@ Built with Electron, TypeScript, React, Tailwind CSS and xterm.js.
 
 ![The Run tab after a run: three worker lanes with passed, failed and flaky tests, and the selected failure's error and code below](docs/screenshots/run-light.png)
 
+Ask an AI model why a test failed, and read the answer beside the error. This one is from
+DeepSeek:
+
+![The Report tab: a failed discount test with what happened, the likely cause and a suggested fix, written by the chosen model](docs/screenshots/report-light.png)
+
 <table>
   <tr>
     <td><img src="docs/screenshots/run-dark.png" alt="The same run in the dark theme"></td>
@@ -166,6 +171,8 @@ attempt fails, the previous answer stays and the error is shown under it. Click 
 name to jump to it in the report. **Explain this** is also under each failed test on the
 **Run** tab.
 
+![The same explanation in the dark theme, with the failures list and the Model list](docs/screenshots/report-dark.png)
+
 - Plain http is accepted only for servers on your own computer.
 - ANTHROPIC_* and OPENAI_* environment variables are not used.
 - With the default Anthropic model, a declined request may be answered by another
@@ -176,6 +183,8 @@ name to jump to it in the report. **Explain this** is also under each failed tes
 
 Each time, you see the exact text and where it goes, and nothing is sent until you press
 **Send**.
+
+![The preview: the server and model, and the full text of the failure, with Don't send and Send buttons](docs/screenshots/preview-light.png)
 
 | Sent, per failed test | Not sent |
 |---|---|
@@ -261,9 +270,9 @@ explanations are built and tested on Windows, and the Windows installer builds a
 
 Not yet verified:
 
-- Explanations against a real model (tests use a stand-in server)
+- Explanations from providers other than DeepSeek (tests use a stand-in server)
 - macOS and Linux, including their packages
-- Installing and uninstalling with the Windows installer
+- Uninstalling with the Windows installer
 
 ## Roadmap
 

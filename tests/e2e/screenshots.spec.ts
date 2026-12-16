@@ -1,6 +1,6 @@
 // README screenshots, with a real model. Skipped unless PLAYRUN_SCREENSHOTS names a folder.
-// It runs on the app's real data folder, because a copy cannot decrypt the saved key: close
-// Play Run first. The model and key are never typed here. One failure is explained, which is
+// It runs on the app's real data folder, so close Play Run first, and start it from a normal
+// terminal: an app that gives its processes a private %APPDATA% cannot read the saved key. The model and key are never typed here. One failure is explained, which is
 // one paid request to the provider. The demo project is added to the recent folders.
 import { mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
